@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const COLS: [keyof Lead | "attachments_count", string][] = [
   ["ref", "رقم الطلب"], ["created_at", "التاريخ"], ["type", "النوع"], ["status", "الحالة"], ["full_name", "الاسم"],
   ["company_name", "الشركة"], ["phone", "الهاتف"], ["email", "البريد"], ["subject", "الموضوع"], ["product_name", "المنتج"],
-  ["product_category", "فئة المنتج"], ["product_model", "الموديل"], ["equipment_type", "نوع المعدة"], ["quantity", "الكمية"],
+  ["product_category", "فئة المنتج"], ["product_model", "الموديل"], ["equipment_type", "نوع الموتور"], ["quantity", "الكمية"],
   ["location", "الموقع"], ["message", "الرسالة"], ["problem_description", "وصف المشكلة"], ["attachments_count", "عدد المرفقات"], ["source_page", "صفحة المصدر"],
 ];
 

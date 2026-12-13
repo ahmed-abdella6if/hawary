@@ -8,34 +8,32 @@
 insert into public.contact_info (id) values (1) on conflict (id) do nothing;
 
 insert into public.product_categories (slug, name_ar, name_en, description_ar, description_en, icon, sort_order) values
-  ('submersible-motors', 'مواتير غاطسة', 'Submersible Motors',
-   'مواتير غاطسة لتشغيل طلمبات الآبار بكفاءة واعتمادية عالية.', 'Submersible motors that drive borehole pumps reliably and efficiently.', 'motor', 1),
-  ('water-pumps', 'طلمبات المياه', 'Water Pumps',
-   'طلمبات مياه سطحية وطاردة مركزية للاستخدامات الزراعية والصناعية والمدنية.', 'Surface and centrifugal water pumps for agricultural, industrial and civil use.', 'pump', 2),
-  ('deep-well-pumps', 'طلمبات الآبار العميقة', 'Deep Well Pumps',
-   'طلمبات غاطسة للآبار العميقة بقدرات وأعماق مختلفة.', 'Submersible deep-well pumps for a wide range of depths and flow rates.', 'well', 3),
-  ('irrigation-equipment', 'مستلزمات الري الحديث', 'Irrigation Equipment',
-   'توريدات أنظمة الري الحديث بالتنقيط والرش ومستلزماتها.', 'Modern drip and sprinkler irrigation systems and supplies.', 'irrigation', 4),
-  ('spare-parts', 'قطع غيار أصلية', 'Original Spare Parts',
-   'قطع غيار أصلية للمواتير والطلمبات لضمان الأداء وطول العمر.', 'Original spare parts for motors and pumps to protect performance and service life.', 'parts', 5),
-  ('installation-accessories', 'مستلزمات التركيب', 'Installation Accessories',
-   'كابلات ومواسير ولوحات تحكم وملحقات التركيب.', 'Cables, pipes, control panels and installation accessories.', 'accessories', 6)
+  ('motors-pumps', 'مواتير وطلمبات', 'Motors & Pumps',
+   'مواتير غاطسة وسطحية وطلمبات مياه وطلمبات آبار.', 'Submersible and surface motors, water pumps and borehole pumps.', 'motor', 1),
+  ('cables', 'كابلات', 'Cables',
+   'كابلات كهربائية لتشغيل وتوصيل المواتير والطلمبات.', 'Electrical cables for powering and connecting motors and pumps.', 'cables', 2),
+  ('solar-energy', 'طاقة شمسية', 'Solar Energy',
+   'معدات الطاقة الشمسية لتشغيل الطلمبات والمواتير.', 'Solar energy equipment for running pumps and motors.', 'solar', 3),
+  ('spare-parts', 'قطع غيار', 'Spare Parts',
+   'قطع غيار للمواتير والطلمبات للعلامات التي نتعامل معها.', 'Spare parts for motors and pumps of the brands we work with.', 'parts', 4),
+  ('agricultural-machinery', 'آلات زراعية', 'Agricultural Machinery',
+   'آلات ومعدات زراعية.', 'Agricultural machines and equipment.', 'tractor', 5)
 on conflict (slug) do nothing;
 
 insert into public.brands (slug, name, tagline_ar, tagline_en, description_ar, description_en,
-                           distributor_info_ar, distributor_info_en, country, sort_order) values
+                           distributor_info_ar, distributor_info_en, country, sort_order, is_authorized) values
   ('vansan', 'VANSAN', 'موزع معتمد', 'Authorized Distributor',
    'فانسان علامة متخصصة في تصنيع المواتير والطلمبات الغاطسة لتطبيقات الآبار والمياه.',
    'VANSAN is a manufacturer specialised in submersible motors and pumps for borehole and water applications.',
    'الهواري موزع معتمد لمنتجات VANSAN، مع توفير قطع الغيار والدعم الفني وخدمات الصيانة.',
    'AL HAWARY is an authorized distributor of VANSAN products, backed by spare parts, technical support and maintenance services.',
-   'Türkiye', 1),
+   'Türkiye', 1, true),
   ('caprari', 'CAPRARI', 'موزع معتمد', 'Authorized Distributor',
    'كابراري علامة إيطالية متخصصة في حلول ضخ المياه والطلمبات للقطاعات الزراعية والصناعية والمدنية.',
    'CAPRARI is an Italian brand specialised in water pumping solutions for agricultural, industrial and civil sectors.',
    'الهواري موزع معتمد لمنتجات CAPRARI، مع توفير قطع الغيار والدعم الفني وخدمات الصيانة.',
    'AL HAWARY is an authorized distributor of CAPRARI products, backed by spare parts, technical support and maintenance services.',
-   'Italy', 2)
+   'Italy', 2, true)
 on conflict (slug) do nothing;
 
 insert into public.services (slug, title_ar, title_en, summary_ar, summary_en, details_ar, details_en, icon,
@@ -76,6 +74,16 @@ insert into public.services (slug, title_ar, title_en, summary_ar, summary_en, d
    E'دراسة متطلبات المشروع\nتنفيذ الأعمال المرتبطة بمجال المياه والري\nالتنسيق والمتابعة حتى التسليم',
    E'Studying project requirements\nExecuting water and irrigation related works\nCoordination and follow-up through handover',
    'contracting', 'ناقش مشروعك معنا', 'Discuss your project', '/contact?form=quote', 6)
+on conflict (slug) do nothing;
+
+insert into public.services (slug, title_ar, title_en, summary_ar, summary_en, details_ar, details_en, icon,
+                             cta_label_ar, cta_label_en, cta_href, sort_order, is_featured, is_published) values
+  ('mobile-maintenance', 'خدمة صيانة متكاملة لحد عندك', 'Maintenance service that comes to you',
+   'سيارة صيانة مجهزة وفريق من المهندسين والفنيين الكهربائيين يستلم الموتور من موقعك وينقله لمركز الصيانة ثم يعيده بعد الإصلاح، مع متابعة بعد أسبوعين وضمان 4 أشهر.',
+   'An equipped service vehicle and a team of electrical engineers and technicians collect the motor from your site, take it to our maintenance center and return it after repair — with a follow-up visit after two weeks and a 4-month warranty.',
+   E'استلام الموتور من موقع العميل\nالفحص والإصلاح في مركز الصيانة\nإعادة الموتور بعد الانتهاء من الصيانة\nمتابعة بعد أسبوعين من الصيانة\nضمان 4 أشهر على أعمال الصيانة',
+   E'Motor collected from your site\nInspection and repair at our maintenance center\nMotor returned after maintenance\nFollow-up visit two weeks after maintenance\n4-month warranty on maintenance work',
+   'field', 'اطلب خدمة الصيانة', 'Request maintenance', '/maintenance#request', 0, true, true)
 on conflict (slug) do nothing;
 
 insert into public.project_categories (slug, name_ar, name_en, sort_order) values

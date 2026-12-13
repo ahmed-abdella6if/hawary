@@ -114,7 +114,9 @@ export function missingRequired(fields: Field[], data: Record<string, unknown>):
   const missing: string[] = [];
   for (const f of fields) {
     if (!f.required) continue;
-    const empty = columnsOf(f).some((c) => {
+    // bilingual fields only require the Arabic value; English falls back to it
+    const cols = f.type === "i18n" || f.type === "i18n-textarea" ? [`${f.name}_ar`] : columnsOf(f);
+    const empty = cols.some((c) => {
       const v = data[c];
       return v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
     });

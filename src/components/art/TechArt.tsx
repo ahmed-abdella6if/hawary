@@ -1,24 +1,27 @@
 /**
  * Engineering line-art used as a placeholder until real company photography is uploaded.
- * Drawn in the brand palette (navy + leaf). Purely decorative (aria-hidden).
+ * Drawn in the site palette (navy + gold). Purely decorative (aria-hidden).
  */
 export type ArtKind =
-  | "pump" | "motor" | "well" | "irrigation" | "parts" | "accessories" | "workshop" | "contracting" | "field" | "supply";
+  | "pump" | "motor" | "well" | "irrigation" | "parts" | "accessories" | "workshop" | "contracting" | "field" | "supply"
+  | "cables" | "solar" | "tractor";
 
 const ICON_TO_ART: Record<string, ArtKind> = {
   motor: "motor", pump: "pump", well: "well", irrigation: "irrigation", parts: "parts", accessories: "accessories",
   supply: "supply", install: "pump", maintenance: "workshop", field: "field", contracting: "contracting",
+  cables: "cables", solar: "solar", tractor: "tractor",
 };
 export const artFor = (icon?: string | null, fallback: ArtKind = "pump"): ArtKind => (icon && ICON_TO_ART[icon]) || fallback;
 
 const SLUG_TO_ART: [RegExp, ArtKind][] = [
-  [/motor/, "motor"], [/well|borehole/, "well"], [/irrigat/, "irrigation"], [/spare|part/, "parts"],
+  [/motor/, "motor"], [/cable/, "cables"], [/solar/, "solar"], [/agri|tractor|machin/, "tractor"],
+  [/well|borehole/, "well"], [/irrigat/, "irrigation"], [/spare|part/, "parts"],
   [/accessor|install/, "accessories"], [/pump/, "pump"],
 ];
 export const artForSlug = (slug?: string | null, fallback: ArtKind = "pump"): ArtKind =>
   SLUG_TO_ART.find(([re]) => slug && re.test(slug))?.[1] ?? fallback;
 
-const S = { line: "rgb(195 213 221 / 0.55)", faint: "rgb(195 213 221 / 0.22)", leaf: "#03FE01", white: "rgb(255 255 255 / 0.85)" };
+const S = { line: "rgb(176 204 230 / 0.6)", faint: "rgb(176 204 230 / 0.24)", leaf: "#f0a500", white: "rgb(255 255 255 / 0.85)" };
 
 function Dim({ x1, y1, x2, y2, label }: { x1: number; y1: number; x2: number; y2: number; label: string }) {
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
@@ -321,9 +324,96 @@ function Supply() {
   );
 }
 
+function Cables() {
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {/* cable drum */}
+      <g stroke={S.line} strokeWidth="1.5">
+        <circle cx="140" cy="150" r="86" />
+        <circle cx="140" cy="150" r="70" stroke={S.faint} />
+        <circle cx="140" cy="150" r="18" />
+        {Array.from({ length: 6 }).map((_, i) => (
+          <circle key={i} cx="140" cy="150" r={30 + i * 7} stroke={S.faint} strokeWidth="1" />
+        ))}
+        <path d="M70 250 h140 M90 236 l -14 14 M190 236 l 14 14" />
+      </g>
+      {/* cable run out to a cross-section */}
+      <path d="M140 64 C 210 64, 230 150, 300 150" stroke={S.white} strokeWidth="1.4" />
+      <path d="M140 72 C 206 72, 224 158, 300 158" stroke={S.leaf} strokeWidth="2" className="animate-flow" />
+      <g stroke={S.line} strokeWidth="1.5">
+        <circle cx="330" cy="154" r="32" />
+        <circle cx="318" cy="144" r="9" stroke={S.leaf} />
+        <circle cx="342" cy="144" r="9" />
+        <circle cx="330" cy="166" r="9" stroke={S.white} />
+      </g>
+      <Dim x1={298} y1={206} x2={362} y2={206} label="3 × 16 mm²" />
+    </g>
+  );
+}
+
+function Solar() {
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {/* sun */}
+      <circle cx="330" cy="62" r="20" stroke={S.leaf} strokeWidth="1.6" />
+      {Array.from({ length: 8 }).map((_, i) => {
+        const a = (i * Math.PI) / 4;
+        return <line key={i} x1={330 + Math.cos(a) * 28} y1={62 + Math.sin(a) * 28} x2={330 + Math.cos(a) * 38} y2={62 + Math.sin(a) * 38} stroke={S.leaf} strokeWidth="1.4" />;
+      })}
+      {/* panel array */}
+      <g stroke={S.line} strokeWidth="1.5">
+        <path d="M60 200 L 110 110 H 270 L 220 200 Z" />
+        {[1, 2, 3].map((i) => (
+          <path key={i} d={`M${60 + i * 40} 200 L ${110 + i * 40} 110`} stroke={S.faint} />
+        ))}
+        <path d="M85 155 H 245" stroke={S.faint} />
+        <path d="M140 200 v40 M200 200 v40 M120 240 h100" />
+      </g>
+      {/* to pump */}
+      <path d="M220 230 h70 v-30" stroke={S.white} strokeWidth="1.2" />
+      <path d="M220 236 h76 v-36" stroke={S.leaf} strokeWidth="2" className="animate-flow" />
+      <rect x="276" y="170" width="40" height="30" rx="4" stroke={S.line} strokeWidth="1.5" />
+      <text x="296" y="189" fill={S.leaf} fontSize="8" fontFamily="ui-monospace, monospace" textAnchor="middle">VFD</text>
+      <path d="M0 262 h400" stroke={S.line} strokeWidth="1.5" />
+    </g>
+  );
+}
+
+function Tractor() {
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M0 250 C 100 244, 300 256, 400 248" stroke={S.line} strokeWidth="1.5" />
+      {Array.from({ length: 7 }).map((_, i) => (
+        <path key={i} d={`M${20 + i * 56} 266 q 10 -8 20 0`} stroke={S.faint} />
+      ))}
+      <g stroke={S.line} strokeWidth="1.5">
+        {/* body + cab */}
+        <path d="M120 190 h110 v-40 h-60 l -10 -50 h-40 z" />
+        <path d="M134 108 h28 l 8 40 h-36 z" stroke={S.faint} />
+        <path d="M230 150 h50 v40 h-50" />
+        <path d="M262 150 v-26" />
+        {/* wheels */}
+        <circle cx="150" cy="208" r="44" />
+        <circle cx="150" cy="208" r="16" />
+        <circle cx="268" cy="222" r="28" />
+        <circle cx="268" cy="222" r="10" />
+      </g>
+      <g className="animate-spin-slow">
+        {Array.from({ length: 8 }).map((_, i) => {
+          const a = (i * Math.PI) / 4;
+          return <line key={i} x1={150 + Math.cos(a) * 18} y1={208 + Math.sin(a) * 18} x2={150 + Math.cos(a) * 40} y2={208 + Math.sin(a) * 40} stroke={S.faint} />;
+        })}
+      </g>
+      <path d="M262 124 c 0 -10, 12 -14, 18 -24" stroke={S.white} strokeWidth="1.2" strokeDasharray="2 5" />
+      <rect x="176" y="160" width="44" height="14" rx="2" stroke={S.leaf} strokeWidth="1.5" />
+    </g>
+  );
+}
+
 const ART: Record<ArtKind, () => React.JSX.Element> = {
   pump: Pump, motor: Motor, well: Well, irrigation: Irrigation, parts: Parts, accessories: Accessories,
   workshop: Workshop, contracting: Contracting, field: Field, supply: Supply,
+  cables: Cables, solar: Solar, tractor: Tractor,
 };
 
 export function TechArt({ kind, className = "", tone = "navy" }: { kind: ArtKind; className?: string; tone?: "navy" | "deep" }) {
@@ -331,10 +421,10 @@ export function TechArt({ kind, className = "", tone = "navy" }: { kind: ArtKind
   return (
     <div
       aria-hidden="true"
-      className={`overflow-hidden ${className.includes("absolute") ? "" : "relative"} ${tone === "deep" ? "bg-navy-950" : "bg-navy-900"} ${className}`}
+      className={`overflow-hidden ${className.includes("absolute") ? "" : "relative"} ${tone === "deep" ? "bg-navy-950" : "bg-gradient-to-br from-navy-950 to-navy-900"} ${className}`}
     >
       <div className="absolute inset-0 bg-grid opacity-80" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgb(63_118_144/0.35),transparent_60%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgb(30_144_255/0.22),transparent_60%)]" />
       <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full p-[6%]">
         <Art />
       </svg>

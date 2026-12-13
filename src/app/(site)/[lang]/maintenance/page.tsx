@@ -3,6 +3,7 @@ import { isLocale, pick } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getContactInfo, getPageContent } from "@/lib/data";
 import { LeadForm } from "@/components/forms/LeadForm";
+import { Truck, CalendarCheck, ShieldCheck } from "lucide-react";
 import { Eyebrow, Leaf, Media, Prose, SectionHeading, cn } from "@/components/ui/primitives";
 import { pageMetadata, JsonLd } from "@/lib/seo";
 import { telLink, waLink } from "@/lib/phone";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/maintenanc
     locale: lang,
     path: "/maintenance",
     title: lang === "ar" ? "مركز صيانة الطلمبات والمواتير" : "Pump & Motor Maintenance Center",
-    description: lang === "ar" ? "مركز الهواري لصيانة الطلمبات وصيانة المواتير: فحص وتشخيص الأعطال، إصلاح ميكانيكي وكهربائي، واختبار المعدات قبل التسليم." : "AL HAWARY's pump and motor maintenance center: fault diagnosis, mechanical and electrical repair, and equipment testing before delivery.",
+    description: lang === "ar" ? "صيانة المواتير مع استلام الموتور من موقعك بسيارة صيانة مجهزة، فحص وإصلاح في مركز الصيانة، متابعة بعد أسبوعين، وضمان 4 أشهر على أعمال الصيانة." : "Motor maintenance with collection from your site by an equipped service vehicle, inspection and repair at our center, a follow-up after two weeks and a 4-month warranty.",
     image: arr(d.images)[0] as unknown as string,
   });
 }
@@ -31,6 +32,7 @@ export default async function MaintenancePage({ params }: PageProps<"/[lang]/mai
   if (!isLocale(lang)) notFound();
   const dict = getDictionary(lang);
   const [c, contact] = await Promise.all([getPageContent("maintenance"), getContactInfo()]);
+  const mobile = c["maintenance.mobile"];
   const hero = c["maintenance.hero"], services = c["maintenance.services"], process = c["maintenance.process"], gallery = c["maintenance.gallery"], cta = c["maintenance.cta"];
   const heroImages = arr(hero.images) as unknown as string[];
   const galleryItems = arr(gallery.items).filter((g) => g.image);
@@ -70,9 +72,9 @@ export default async function MaintenancePage({ params }: PageProps<"/[lang]/mai
           </div>
         </div>
         <div className="relative border-t border-white/10 bg-navy-950/90 backdrop-blur">
-          <ol className="container-x grid grid-cols-2 md:grid-cols-5">
+          <ol className="container-x grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             {arr(process.items).map((s, i) => (
-              <li key={i} className={cn("py-6 pe-4", i > 0 && "md:border-s md:border-white/10 md:ps-6")}>
+              <li key={i} className={cn("py-6 pe-4", i > 0 && "xl:border-s xl:border-white/10 xl:ps-6")}>
                 <span className="font-display-latin text-xs text-leaf">{String(i + 1).padStart(2, "0")}</span>
                 <p className="mt-1 font-semibold">{pick(s, "title", lang)}</p>
               </li>
@@ -80,6 +82,54 @@ export default async function MaintenancePage({ params }: PageProps<"/[lang]/mai
           </ol>
         </div>
       </section>
+
+      {/* Mobile maintenance: collection -> center -> return -> follow-up, 4-month warranty */}
+      {mobile.__visible !== false && (
+        <section id="mobile-service" className="section-y bg-white">
+          <div className="container-x grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
+            <div className="lg:col-span-6">
+              <SectionHeading eyebrow={pick(mobile, "eyebrow", lang)} title={pick(mobile, "title", lang)} />
+              <p className="mt-8 text-lg leading-[1.9] text-navy-800" data-reveal>{pick(mobile, "body", lang)}</p>
+              {pick(mobile, "followup", lang) && (
+                <p className="mt-6 border-s-4 border-leaf-500 bg-paper px-5 py-4 text-lg font-semibold text-navy-900" data-reveal>{pick(mobile, "followup", lang)}</p>
+              )}
+              <div className="mt-10 flex flex-col gap-3 sm:flex-row" data-reveal>
+                <a href="#request" className="inline-flex h-13 items-center justify-center bg-navy-900 px-7 font-semibold text-white hover:bg-navy-800">{pick(mobile, "cta_label", lang) || pick(cta, "cta_label", lang)}</a>
+                {wa && (
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-13 items-center justify-center gap-2 border border-navy-900/15 px-6 font-semibold text-navy-900 hover:border-navy-900">
+                    <SocialIcon name="whatsapp" className="h-4 w-4" /> {dict.common.whatsapp}
+                  </a>
+                )}
+              </div>
+            </div>
+            <div className="lg:col-span-6">
+              <Media src={mobile.image as string} alt={pick(mobile, "title", lang)} art="field" className="aspect-[16/10] cut-corner" sizes="(min-width:1024px) 50vw, 100vw" />
+            </div>
+          </div>
+          {/* the three key benefits */}
+          <div className="container-x mt-16">
+            <ul className="grid gap-4 md:grid-cols-3">
+              {arr(mobile.points).map((p, i, all) => {
+                const Icon = [Truck, CalendarCheck, ShieldCheck][i % 3];
+                const value = String(p.value ?? "");
+                const hl = i === all.length - 1; // the warranty: the key selling point
+                return (
+                  <li key={i} className={cn("flex items-center gap-5 rounded-[18px] p-6", hl ? "btn-gold text-white" : "bg-navy-900 text-white")} data-reveal style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
+                    <span className={cn("flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl", hl ? "bg-white/20" : "bg-white/10")}>
+                      {value ? (
+                        <span className={cn("font-display-latin text-4xl font-black", hl ? "text-white" : "text-gold")}>{value}</span>
+                      ) : (
+                        <Icon className={cn("h-8 w-8", hl ? "text-white" : "text-gold")} strokeWidth={1.5} aria-hidden="true" />
+                      )}
+                    </span>
+                    <p className="text-lg leading-snug font-bold">{pick(p, "title", lang)}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* About the center */}
       <section className="section-y bg-white">
@@ -90,10 +140,10 @@ export default async function MaintenancePage({ params }: PageProps<"/[lang]/mai
           </div>
           <div className="grid grid-cols-2 gap-4 lg:col-span-6">
             <Media src={heroImages[1]} alt={pick(hero, "title", lang)} art="pump" className="col-span-2 aspect-[16/10] cut-corner" />
-            <Media src={heroImages[2]} alt={pick(hero, "title", lang)} art="motor" className="aspect-square" />
-            <div className="flex aspect-square flex-col justify-between bg-navy-900 p-6 text-white" data-reveal>
-              <Leaf className="h-6 w-5" />
-              <p className="text-lg leading-snug font-semibold">{lang === "ar" ? "اختبار المعدات قبل التسليم" : "Equipment tested before delivery"}</p>
+            <Media src={heroImages[2]} alt={pick(hero, "title", lang)} art="motor" className="aspect-square cut-corner" />
+            <div className="btn-gold flex aspect-square flex-col justify-between rounded-[18px] p-6 text-white" data-reveal>
+              <ShieldCheck className="h-8 w-8" aria-hidden="true" />
+              <p className="text-lg leading-snug font-semibold">{lang === "ar" ? "ضمان 4 أشهر على أعمال الصيانة" : "4-month warranty on maintenance work"}</p>
             </div>
           </div>
         </div>
@@ -101,13 +151,12 @@ export default async function MaintenancePage({ params }: PageProps<"/[lang]/mai
 
       {/* Services grid */}
       <section className="section-y relative overflow-hidden bg-navy-900 text-white">
-        <div className="absolute inset-0 bg-grid" aria-hidden="true" />
         <div className="container-x relative">
           <SectionHeading tone="dark" eyebrow={dict.nav.services} title={pick(services, "title", lang)} />
-          <ul className="mt-14 grid gap-px bg-white/10 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {arr(services.items).map((s, i) => (
-              <li key={i} className="group flex min-h-[230px] flex-col bg-navy-900 p-7 transition-colors hover:bg-navy-800" data-reveal style={{ ["--reveal-delay" as string]: `${(i % 5) * 60}ms` }}>
-                <span className="font-display-latin text-sm text-navy-300 group-hover:text-leaf">{String(i + 1).padStart(2, "0")}</span>
+              <li key={i} className="glass flex min-h-[210px] flex-col p-6 transition-all duration-300 hover:-translate-y-[3px] hover:bg-white/[0.13]" data-reveal style={{ ["--reveal-delay" as string]: `${(i % 5) * 60}ms` }}>
+                <span className="font-display-latin text-sm font-bold text-gold">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-auto pt-10 text-lg leading-snug font-bold">{pick(s, "title", lang)}</h3>
                 <p className="mt-2 text-sm text-navy-200">{pick(s, "description", lang)}</p>
               </li>
@@ -120,12 +169,12 @@ export default async function MaintenancePage({ params }: PageProps<"/[lang]/mai
       <section className="section-y bg-white">
         <div className="container-x">
           <SectionHeading eyebrow={lang === "ar" ? "مراحل العمل" : "Process"} title={pick(process, "title", lang)} />
-          <ol className="mt-14 grid gap-8 md:grid-cols-5 md:gap-0">
+          <ol className="mt-14 grid gap-8 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 xl:gap-0">
             {arr(process.items).map((s, i, all) => (
               <li key={i} className="relative md:pe-6" data-reveal style={{ ["--reveal-delay" as string]: `${i * 90}ms` }}>
                 <div className="flex items-center gap-4">
-                  <span className="font-display-latin flex h-14 w-14 shrink-0 items-center justify-center bg-navy-900 text-lg font-black text-leaf">{String(i + 1).padStart(2, "0")}</span>
-                  {i < all.length - 1 && <span className="hidden h-px flex-1 bg-gradient-to-l from-transparent to-navy-200 md:block ltr:bg-gradient-to-r" aria-hidden="true" />}
+                  <span className="font-display-latin flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-lg font-black text-gold">{String(i + 1).padStart(2, "0")}</span>
+                  {i < all.length - 1 && <span className="hidden h-px flex-1 bg-gradient-to-l from-transparent to-navy-200 xl:block ltr:bg-gradient-to-r" aria-hidden="true" />}
                 </div>
                 <h3 className="mt-6 text-lg font-bold text-navy-900">{pick(s, "title", lang)}</h3>
                 <p className="mt-2 text-muted">{pick(s, "description", lang)}</p>
@@ -142,7 +191,7 @@ export default async function MaintenancePage({ params }: PageProps<"/[lang]/mai
             <SectionHeading eyebrow={dict.common.gallery} title={pick(gallery, "title", lang)} />
             <div className="mt-12 grid auto-rows-[240px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {galleryItems.map((g, i) => (
-                <figure key={i} className={cn("group relative overflow-hidden", i % 5 === 0 && "sm:col-span-2 sm:row-span-2")}>
+                <figure key={i} className={cn("group relative overflow-hidden rounded-[18px]", i % 5 === 0 && "sm:col-span-2 sm:row-span-2")}>
                   <Media src={g.image as string} alt={pick(g, "caption", lang) || pick(gallery, "title", lang)} className="absolute inset-0" imgClassName="transition-transform duration-700 group-hover:scale-105" sizes="(min-width:1024px) 50vw, 100vw" />
                   {pick(g, "caption", lang) && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/90 to-transparent p-4 pt-10 text-sm text-white">{pick(g, "caption", lang)}</figcaption>}
                 </figure>

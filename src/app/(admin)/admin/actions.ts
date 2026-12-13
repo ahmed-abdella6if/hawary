@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { SITE_DATA_TAG } from "@/lib/data";
 import { redirect } from "next/navigation";
 import { assertAdmin } from "@/lib/admin/auth";
 import { ENTITIES, isEntityKey } from "@/lib/entities";
@@ -29,6 +30,7 @@ function dbError(error: { code?: string; message: string }): ActionResult {
 
 /** Public pages are ISR-cached; purge everything after any content change so edits go live immediately. */
 function refreshSite() {
+  revalidateTag(SITE_DATA_TAG, { expire: 0 });
   revalidatePath("/", "layout");
 }
 
@@ -40,6 +42,17 @@ export async function signOut() {
 }
 
 // ----------------------------------------------------------------- entities
+/** URL slug from the English (or Latin) name; random fallback for Arabic-only names. */
+function autoSlug(input: Record<string, unknown>, data: Record<string, unknown>) {
+  const src = [input.slug, data.name_en, data.title_en, data.name].find((v) => typeof v === "string" && /[a-z0-9]/i.test(v)) as string | undefined;
+  const s = (src ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return s || `item-${Date.now().toString(36)}`;
+}
+
 export async function saveEntity(entity: string, id: string | null, input: Record<string, unknown>): Promise<ActionResult> {
   try {
     if (!isEntityKey(entity)) return { ok: false, error: "نوع غير معروف" };
@@ -49,10 +62,31 @@ export async function saveEntity(entity: string, id: string | null, input: Recor
     const missing = missingRequired(def.fields, data);
     if (missing.length) return { ok: false, error: `الحقول المطلوبة: ${missing.join("، ")}` };
     if (typeof data.slug === "string" && !data.slug) return { ok: false, error: "الرابط (Slug) مطلوب بحروف إنجليزية" };
+    // English is optional for the owner: fall back to the Arabic text (several *_en columns are NOT NULL).
+    for (const f of def.fields) {
+      if ((f.type === "i18n" || f.type === "i18n-textarea") && !data[`${f.name}_en`] && data[`${f.name}_ar`]) data[`${f.name}_en`] = data[`${f.name}_ar`];
+    }
 
-    const q = id ? db.from(def.table).update(data).eq("id", id).select("id").single() : db.from(def.table).insert(data).select("id").single();
-    const { data: row, error } = await q;
-    if (error) return dbError(error);
+    let row: { id: string } | null = null;
+    if (id) {
+      const r = await db.from(def.table).update(data).eq("id", id).select("id").single();
+      if (r.error) return dbError(r.error);
+      row = r.data;
+    } else {
+      // Editors without a slug field get one generated automatically (from the English name when possible).
+      const auto = !("slug" in data);
+      const baseSlug = auto ? autoSlug(input, data) : String(data.slug);
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const slug = attempt === 0 ? baseSlug : `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+        const r = await db.from(def.table).insert({ ...data, slug }).select("id").single();
+        if (!r.error) {
+          row = r.data;
+          break;
+        }
+        if (!(auto && r.error.code === "23505")) return dbError(r.error);
+      }
+      if (!row) return { ok: false, error: "تعذر الحفظ. حاول مرة أخرى." };
+    }
     refreshSite();
     revalidatePath(`/admin/${entity}`);
     return { ok: true, id: row.id, message: "تم الحفظ بنجاح" };

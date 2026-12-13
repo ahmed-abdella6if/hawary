@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Award, ShieldCheck, Wrench, BadgeCheck } from "lucide-react";
+import { ArrowLeft, Award, ShieldCheck, Wrench, BadgeCheck, Truck, Package, Headset, Settings } from "lucide-react";
 import { isLocale, pick, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getBrands, getCategories, getContactInfo, getPageContent, getProducts, getProjects, getServices } from "@/lib/data";
 import type { Brand, Category, Product, Project, SectionData, Service } from "@/lib/types";
-import { ButtonLink, Leaf, Media, SectionHeading, cn } from "@/components/ui/primitives";
+import { ButtonLink, Media, SectionHeading, cn } from "@/components/ui/primitives";
 import { CategoryCard, ProductCard, ProjectCard } from "@/components/site/cards";
 import { CtaBand, href } from "@/components/site/blocks";
 import { HeroSlides } from "@/components/site/HeroSlides";
-import { TechArt, artFor } from "@/components/art/TechArt";
+import { artFor } from "@/components/art/TechArt";
 import { pageMetadata } from "@/lib/seo";
 import { waLink } from "@/lib/phone";
 
@@ -42,8 +42,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     getCategories(),
     getBrands(),
     getServices({ featured: true }),
-    getProducts({ featured: true, limit: 8 }),
-    getProjects({ featured: true, limit: 6 }),
+    getProducts({ limit: 4 }),
+    getProjects({ limit: 6 }),
     getContactInfo(),
   ]);
 
@@ -57,7 +57,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const render = (key: string, d: SectionData) => {
     switch (key) {
       case "home.trust":
-        return <Trust key={key} d={d} locale={locale} />;
+        return null; // shown as the stats row inside the hero
       case "home.intro":
         return <Intro key={key} d={d} locale={locale} index={idx()} />;
       case "home.brands":
@@ -92,92 +92,105 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <Hero d={content["home.hero"]} locale={locale} />
+      <Hero d={content["home.hero"]} trust={content["home.trust"]} brands={brands} locale={locale} />
       {ordered.map(([k, d]) => render(k, d))}
     </>
   );
 }
 
 /* ------------------------------------------------------------------ HERO */
-function Hero({ d, locale }: { d: SectionData; locale: Locale }) {
+/** "Lead | rest" (or "Lead.. rest") — the lead part is shown in gold on its own line. */
+function splitTitle(title: string): [string, string] {
+  const bar = title.indexOf("|");
+  if (bar > 0) return [title.slice(0, bar).trim(), title.slice(bar + 1).trim()];
+  const dots = title.indexOf("..");
+  if (dots > 0) return [title.slice(0, dots + 2).trim(), title.slice(dots + 2).trim()];
+  return ["", title];
+}
+
+const TRUST_ICONS = [Award, BadgeCheck, Wrench, ShieldCheck];
+
+function Hero({ d, trust, brands, locale }: { d: SectionData; trust?: SectionData; brands: Brand[]; locale: Locale }) {
   const images = arr<string>(d.images).filter(Boolean);
   const hasPhoto = images.length > 0;
   const title = t(d, "title", locale);
+  const [lead, rest] = splitTitle(title);
+  const stats = trust && trust.__visible !== false ? arr(trust.items) : [];
+  const eyebrow = t(d, "eyebrow", locale);
   return (
-    <section className="relative isolate overflow-hidden bg-navy-950 text-white">
+    <section className="relative isolate flex min-h-[calc(100svh-var(--header-h))] flex-col items-center justify-center overflow-hidden bg-navy-950 pt-16 pb-28 text-center text-white">
       {hasPhoto ? (
         <>
           <HeroSlides images={images} alt={title} />
-          <div className="absolute inset-0 bg-gradient-to-l from-navy-950/30 via-navy-950/75 to-navy-950/95 ltr:bg-gradient-to-r" aria-hidden="true" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(7_30_52/0.62)_0%,rgb(7_30_52/0.48)_50%,rgb(7_30_52/0.8)_100%)]" aria-hidden="true" />
         </>
       ) : (
-        <div className="absolute inset-0 bg-grid" aria-hidden="true" />
+        <>
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgb(30_144_255/0.28),transparent_60%),linear-gradient(160deg,#071e34_0%,#0b3d6b_100%)]" aria-hidden="true" />
+          <div className="absolute inset-0 bg-grid opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" aria-hidden="true" />
+        </>
       )}
 
-      <div className="container-x relative grid min-h-[calc(100svh-var(--header-h)-40px)] items-center gap-12 py-20 lg:grid-cols-12 lg:py-24">
-        <div className={cn(hasPhoto ? "lg:col-span-8" : "lg:col-span-7")}>
-          <p className="flex animate-rise items-center gap-3 text-sm font-semibold tracking-[0.25em] text-navy-200">
-            <Leaf className="h-4 w-3" />
-            <span className="font-display-latin">{t(d, "eyebrow", locale) || "AL HAWARY • EST. 1989"}</span>
+      <div className="container-x relative flex flex-col items-center">
+        {eyebrow && (
+          <p className="inline-flex animate-rise items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-1.5 text-[0.82rem] font-bold text-[#90d0ff] backdrop-blur">
+            {eyebrow}
           </p>
-          <h1 className="mt-8 animate-rise text-[clamp(2.5rem,6.2vw,5.4rem)] leading-[1.08] font-bold [animation-delay:100ms]">{title}</h1>
-          <p className="mt-8 max-w-2xl animate-rise text-[clamp(1.05rem,1.5vw,1.3rem)] leading-relaxed text-navy-200 [animation-delay:200ms]">{t(d, "description", locale)}</p>
-          <div className="mt-11 flex animate-rise flex-col gap-3 [animation-delay:300ms] sm:flex-row">
-            <ButtonLink href={href(locale, d.primary_href, "/products")} variant="leaf">{t(d, "primary_label", locale)}</ButtonLink>
-            <ButtonLink href={href(locale, d.secondary_href, "/contact")} variant="outline-light">{t(d, "secondary_label", locale)}</ButtonLink>
-          </div>
+        )}
+        <h1 className="mt-6 animate-rise text-[clamp(2.2rem,6vw,4.3rem)] leading-[1.25] font-black [animation-delay:100ms]">
+          {lead && <span className="block text-gold">{lead}</span>}
+          {rest}
+        </h1>
+        <p className="mt-5 max-w-[620px] animate-rise text-[clamp(0.95rem,1.6vw,1.1rem)] leading-[1.9] text-navy-300 [animation-delay:200ms]">{t(d, "description", locale)}</p>
+
+        {brands.length > 0 && (
+          <ul className="mt-8 flex animate-rise flex-wrap justify-center gap-3.5 [animation-delay:250ms]" aria-label={getDictionary(locale).common.brandsTitle}>
+            {brands.slice(0, 6).map((b) => (
+              <li key={b.id}>
+                <Link
+                  href={`/${locale}/brands/${b.slug}`}
+                  className="glass-strong flex h-12 items-center px-5 transition-all duration-300 hover:-translate-y-[3px] hover:bg-white/20"
+                >
+                  {b.logo_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={b.logo_url} alt={b.name} className="h-7 max-w-[130px] object-contain" />
+                  ) : (
+                    <span className="font-display-latin text-[0.95rem] font-black tracking-[0.08em] text-white">{b.name}</span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-8 flex animate-rise flex-col gap-3.5 [animation-delay:300ms] sm:flex-row">
+          <ButtonLink href={href(locale, d.primary_href, "/products")} variant="leaf" icon={false}>{t(d, "primary_label", locale)}</ButtonLink>
+          <ButtonLink href={href(locale, d.secondary_href, "/contact")} variant="outline-light" icon={false}>{t(d, "secondary_label", locale)}</ButtonLink>
         </div>
 
-        {!hasPhoto && (
-          <div className="relative hidden lg:col-span-5 lg:block">
-            <div className="relative aspect-[4/5] animate-rise cut-corner [animation-delay:250ms]">
-              <TechArt kind="well" tone="deep" className="absolute inset-0 border border-white/10" />
-            </div>
-            <div className="absolute -start-10 bottom-14 bg-white p-6 text-navy-900 shadow-2xl">
-              <p className="font-display-latin text-5xl leading-none font-black">1989</p>
-              <p className="mt-2 text-sm text-muted">{locale === "ar" ? "بداية رحلة الخبرة" : "Where it all began"}</p>
-            </div>
-          </div>
+        {stats.length > 0 && (
+          <ul className="mt-14 grid animate-rise grid-cols-2 gap-x-10 gap-y-7 [animation-delay:400ms] sm:flex sm:flex-wrap sm:justify-center sm:gap-x-12">
+            {stats.map((it, i) => {
+              const Icon = TRUST_ICONS[i % 4];
+              const value = (it.value as string) || "";
+              return (
+                <li key={i} className="flex flex-col items-center">
+                  {value ? (
+                    <span className="font-display-latin text-[2.1rem] leading-none font-black text-gold">{value}</span>
+                  ) : (
+                    <Icon className="h-[2.1rem] w-[2.1rem] text-gold" strokeWidth={1.8} aria-hidden="true" />
+                  )}
+                  <span className="mt-1.5 max-w-[11rem] text-[0.8rem] text-navy-300">{t(it, "title", locale)}</span>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
 
-      {/* giant 1989 */}
-      <p aria-hidden="true" className="font-display-latin pointer-events-none absolute -bottom-[0.22em] start-[-0.03em] text-[clamp(9rem,26vw,25rem)] leading-none font-black text-transparent [-webkit-text-stroke:2px_rgb(255_255_255/0.1)] select-none">
-        1989
-      </p>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------- TRUST */
-const TRUST_ICONS = [Award, BadgeCheck, Wrench, ShieldCheck];
-function Trust({ d, locale }: { d: SectionData; locale: Locale }) {
-  const items = arr(d.items);
-  if (!items.length) return null;
-  return (
-    <section aria-label={locale === "ar" ? "مؤشرات الثقة" : "Why customers trust us"} className="relative z-10 bg-white">
-      <div className="container-x">
-        <ul className="-mt-px grid border-x border-b border-line sm:grid-cols-2 lg:grid-cols-4">
-          {items.map((it, i) => {
-            const Icon = TRUST_ICONS[i % 4];
-            const value = (it.value as string) || "";
-            return (
-              <li key={i} className="group relative border-line p-8 not-last:border-b sm:even:border-s lg:border-b-0 lg:not-first:border-s" data-reveal style={{ ["--reveal-delay" as string]: `${i * 80}ms` }}>
-                <span className="absolute inset-x-0 top-0 h-[3px] origin-[inline-start] scale-x-0 bg-leaf transition-transform duration-500 group-hover:scale-x-100" aria-hidden="true" />
-                <div className="flex h-14 items-center">
-                  {value ? (
-                    <p className="font-display-latin text-5xl leading-none font-black text-navy-900">{value}</p>
-                  ) : (
-                    <Icon className="h-10 w-10 text-navy-900" strokeWidth={1.4} aria-hidden="true" />
-                  )}
-                </div>
-                <h3 className="mt-5 text-lg font-bold text-navy-900">{t(it, "title", locale)}</h3>
-                <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{t(it, "description", locale)}</p>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+      <svg className="absolute inset-x-0 -bottom-px h-[55px] w-full" viewBox="0 0 1200 55" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,25 C400,60 800,-10 1200,25 L1200,55 L0,55 Z" fill="#fff" />
+      </svg>
     </section>
   );
 }
@@ -186,32 +199,37 @@ function Trust({ d, locale }: { d: SectionData; locale: Locale }) {
 function Intro({ d, locale, index }: { d: SectionData; locale: Locale; index: string }) {
   const years = new Date().getFullYear() - 1989;
   return (
-    <section className="section-y overflow-hidden bg-white">
-      <div className="container-x grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
-        <div className="relative lg:col-span-6">
-          <Media src={d.image as string} alt={t(d, "title", locale)} art="workshop" className="aspect-[4/5] cut-corner sm:aspect-[5/4] lg:aspect-[4/5]" />
-          <div className="absolute -bottom-8 end-0 w-56 bg-navy-900 p-7 text-white sm:end-8" data-reveal>
-            <p className="font-display-latin text-6xl leading-none font-black text-leaf">{years}</p>
-            <p className="mt-3 text-sm leading-snug text-navy-200">{getDictionary(locale).common.years}</p>
+    <section className="section-y bg-white">
+      <div className="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="relative pb-6 sm:pb-8">
+          <Media
+            src={d.image as string}
+            alt={t(d, "title", locale)}
+            art="workshop"
+            className="aspect-[4/3] cut-corner shadow-[0_20px_50px_-20px_rgb(7_30_52/0.45)]"
+          />
+          <div className="absolute end-4 bottom-0 rounded-[16px] bg-navy-900 px-6 py-5 text-white shadow-[0_16px_40px_-12px_rgb(7_30_52/0.55)] ring-4 ring-white sm:end-6" data-reveal>
+            <p className="font-display-latin text-5xl leading-none font-black text-gold">{years}</p>
+            <p className="mt-2 text-sm text-navy-200">{getDictionary(locale).common.years}</p>
           </div>
         </div>
-        <div className="lg:col-span-6">
+        <div>
           <SectionHeading eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} />
-          <p className="mt-7 text-lg leading-[1.95] text-navy-800" data-reveal>{t(d, "body", locale)}</p>
-          <div className="mt-10 grid grid-cols-3 border-y border-line" data-reveal>
+          <p className="mt-6 text-[1.05rem] leading-[1.95] text-navy-800" data-reveal>{t(d, "body", locale)}</p>
+          <div className="mt-8 grid grid-cols-3 gap-3" data-reveal>
             {[
               ["1989", locale === "ar" ? "سنة التأسيس" : "Founded"],
               ["02", locale === "ar" ? "علامات معتمدة" : "Authorized brands"],
               ["360°", locale === "ar" ? "توريد • تركيب • صيانة" : "Supply • Install • Service"],
             ].map(([v, l], i) => (
-              <div key={i} className={cn("py-6", i > 0 && "border-s border-line ps-5")}>
+              <div key={i} className="rounded-[14px] bg-paper px-3 py-5 text-center">
                 <p className="font-display-latin text-2xl font-black text-navy-900 sm:text-3xl">{v}</p>
                 <p className="mt-1 text-xs text-muted sm:text-sm">{l}</p>
               </div>
             ))}
           </div>
           {t(d, "cta_label", locale) && (
-            <div className="mt-10" data-reveal>
+            <div className="mt-8" data-reveal>
               <ButtonLink href={href(locale, d.cta_href, "/about")} variant="ghost">{t(d, "cta_label", locale)}</ButtonLink>
             </div>
           )}
@@ -222,47 +240,45 @@ function Intro({ d, locale, index }: { d: SectionData; locale: Locale; index: st
 }
 
 /* ---------------------------------------------------------------- BRANDS */
-function Brands({ d, locale, brands, index }: { d: SectionData; locale: Locale; brands: Brand[]; index: string }) {
+function Brands({ d, locale, brands }: { d: SectionData; locale: Locale; brands: Brand[]; index: string }) {
   const dict = getDictionary(locale);
   return (
-    <section className="section-y relative overflow-hidden bg-navy-900 text-white">
-      <div className="absolute inset-0 bg-grid" aria-hidden="true" />
-      <div className="container-x relative">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <SectionHeading tone="dark" eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} className="lg:col-span-7" />
-          <p className="text-lg text-navy-200 lg:col-span-5" data-reveal>{t(d, "description", locale)}</p>
-        </div>
-        <div className={cn("mt-16 grid gap-px bg-white/10", brands.length > 1 && "md:grid-cols-2")}>
+    <section className="section-y bg-paper" id="brands">
+      <div className="container-x">
+        <SectionHeading align="center" eyebrow={t(d, "eyebrow", locale)} title={t(d, "title", locale)} description={t(d, "description", locale)} />
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
           {brands.map((b, i) => (
             <Link
               key={b.id}
               href={`/${locale}/brands/${b.slug}`}
-              className="group relative flex min-h-[360px] flex-col justify-between overflow-hidden bg-navy-900 p-10 transition-colors duration-500 hover:bg-navy-800 md:p-14"
+              className="card card-hover group flex flex-col overflow-hidden text-start"
               data-reveal
-              style={{ ["--reveal-delay" as string]: `${i * 120}ms` }}
+              style={{ ["--reveal-delay" as string]: `${(i % 4) * 80}ms` }}
             >
-              <div className="flex items-start justify-between gap-6">
-                <span className="flex items-center gap-2 border border-leaf/40 px-3 py-1.5 text-xs font-semibold text-leaf">
-                  <Leaf className="h-3 w-2.5" /> {pick(b, "tagline", locale) || dict.common.authorizedDistributor}
-                </span>
-                <span className="font-display-latin text-sm text-navy-300">{b.country}</span>
-              </div>
-              <div className="my-10 flex h-24 items-center">
-                {b.logo_url ? (
-                  <span className="inline-flex bg-white px-6 py-4">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={b.logo_url} alt={`${b.name} logo`} className="h-14 w-auto object-contain" loading="lazy" />
-                  </span>
-                ) : (
-                  <span className="font-display-latin text-[clamp(3rem,7vw,5.5rem)] leading-none font-black tracking-tight text-white transition-colors group-hover:text-leaf">
-                    {b.name}
+              <div className="flex flex-col items-center gap-3 px-6 pt-7 pb-6">
+                <div className="flex h-28 w-full items-center justify-center">
+                  {b.logo_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={b.logo_url} alt={`${b.name} logo`} className="max-h-28 w-full max-w-[240px] object-contain transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+                  ) : (
+                    <span className="font-display-latin text-[2.4rem] leading-none font-black tracking-tight text-navy-900">{b.name}</span>
+                  )}
+                </div>
+                {b.is_authorized && (
+                  <span className="flex items-center gap-1.5 rounded-full bg-[#fef3c7] px-3 py-1 text-[0.72rem] font-extrabold text-[#92400e]">
+                    <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" /> {dict.common.authorizedDistributor}
                   </span>
                 )}
               </div>
-              <div className="flex items-end justify-between gap-6">
-                <p className="max-w-md text-navy-200">{pick(b, "description", locale)}</p>
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-white/25 transition-colors group-hover:border-leaf group-hover:bg-leaf group-hover:text-navy-950">
-                  <ArrowUpRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
+              <div className="h-0.5 bg-navy-50" />
+              <div className="flex flex-1 flex-col px-6 py-5">
+                {pick(b, "description", locale) && <p className="line-clamp-3 text-[0.85rem] leading-[1.75] text-muted">{pick(b, "description", locale)}</p>}
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  <span className="rounded-full bg-navy-50 px-2.5 py-0.5 text-[0.72rem] font-bold text-sky-ink">{dict.common.sparePartsAvailable}</span>
+                </div>
+                <span className="mt-auto flex items-center justify-between pt-4 text-[0.85rem] font-extrabold text-sky-ink">
+                  {locale === "ar" ? "عرض التفاصيل" : "View details"}
+                  <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1 ltr:rotate-180 ltr:group-hover:translate-x-1" aria-hidden="true" />
                 </span>
               </div>
             </Link>
@@ -277,24 +293,19 @@ function Brands({ d, locale, brands, index }: { d: SectionData; locale: Locale; 
 function Products({ d, locale, categories, featured, index, placeholder }: { d: SectionData; locale: Locale; categories: Category[]; featured: Product[]; index: string; placeholder: string }) {
   const dict = getDictionary(locale);
   return (
-    <section className="section-y bg-paper">
+    <section className="section-y bg-white">
       <div className="container-x">
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeading eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} description={t(d, "description", locale)} />
-          <ButtonLink href={`/${locale}/products`} variant="ghost" className="shrink-0">{dict.common.viewAll}</ButtonLink>
-        </div>
+        <SectionHeading align="center" eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} description={t(d, "description", locale)} />
         {categories.length > 0 && (
-          <div className="mt-14 grid auto-rows-[300px] gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.slice(0, 6).map((c, i) => (
+          <div className="mt-12 grid auto-rows-[250px] gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map((c, i) => (
               <CategoryCard key={c.id} c={c} locale={locale} index={i} large={i === 0} placeholder={placeholder} />
             ))}
           </div>
         )}
         {featured.length > 0 && (
           <div className="mt-20">
-            <h3 className="flex items-center gap-3 text-xl font-bold text-navy-900">
-              <Leaf className="h-4 w-3" /> {locale === "ar" ? "منتجات مختارة" : "Featured products"}
-            </h3>
+            <h3 className="text-center text-xl font-extrabold text-navy-900">{locale === "ar" ? "أحدث المنتجات" : "Latest products"}</h3>
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {featured.slice(0, 4).map((p, i) => (
                 <ProductCard key={p.id} p={p} locale={locale} index={i} />
@@ -302,6 +313,9 @@ function Products({ d, locale, categories, featured, index, placeholder }: { d: 
             </div>
           </div>
         )}
+        <div className="mt-12 flex justify-center" data-reveal>
+          <ButtonLink href={`/${locale}/products`} variant="leaf">{dict.common.viewAll}</ButtonLink>
+        </div>
       </div>
     </section>
   );
@@ -311,35 +325,31 @@ function Products({ d, locale, categories, featured, index, placeholder }: { d: 
 function Services({ d, locale, services, index }: { d: SectionData; locale: Locale; services: Service[]; index: string }) {
   const dict = getDictionary(locale);
   return (
-    <section className="section-y bg-white">
-      <div className="container-x grid gap-14 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-[calc(var(--header-h)+40px)]">
-            <SectionHeading eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} description={t(d, "description", locale)} />
-            <div className="mt-10" data-reveal>
-              <ButtonLink href={`/${locale}/services`} variant="primary">{dict.common.viewAll}</ButtonLink>
-            </div>
-          </div>
-        </div>
-        <ol className="border-t border-line lg:col-span-8">
+    <section className="section-y bg-paper">
+      <div className="container-x">
+        <SectionHeading align="center" eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} description={t(d, "description", locale)} />
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {services.slice(0, 6).map((s, i) => (
-            <li key={s.id} data-reveal style={{ ["--reveal-delay" as string]: `${i * 50}ms` }}>
-              <Link href={`/${locale}/services#${s.slug}`} className="group grid grid-cols-[auto_1fr_auto] items-center gap-6 border-b border-line py-8 transition-colors hover:bg-paper md:gap-10 md:px-6">
-                <span className="font-display-latin w-12 text-3xl font-black text-navy-200 transition-colors group-hover:text-leaf-500 md:text-4xl">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="text-xl font-bold text-navy-900 md:text-2xl">{pick(s, "title", locale)}</h3>
-                  <p className="mt-2 max-w-xl text-muted">{pick(s, "summary", locale)}</p>
+            <li key={s.id} data-reveal style={{ ["--reveal-delay" as string]: `${(i % 3) * 70}ms` }}>
+              <Link href={`/${locale}/services#${s.slug}`} className="card card-hover group flex h-full flex-col overflow-hidden">
+                <div className="relative aspect-[16/9]">
+                  <Media src={s.image_url} alt="" art={artFor(s.icon)} reveal={false} className="absolute inset-0" imgClassName="transition-transform duration-700 group-hover:scale-105" sizes="(min-width:1024px) 33vw, 100vw" />
                 </div>
-                <span className="relative hidden h-20 w-28 overflow-hidden md:block">
-                  <Media src={s.image_url} alt="" art={artFor(s.icon)} reveal={false} className="absolute inset-0 scale-90 opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100" sizes="112px" />
-                  <ArrowUpRight className="absolute inset-0 m-auto h-6 w-6 text-navy-900 transition-opacity group-hover:opacity-0 rtl:-scale-x-100" aria-hidden="true" />
-                </span>
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="text-lg font-extrabold text-navy-900">{pick(s, "title", locale)}</h3>
+                  <p className="mt-2 line-clamp-3 text-[0.9rem] leading-[1.8] text-muted">{pick(s, "summary", locale)}</p>
+                  <span className="mt-auto flex items-center gap-2 pt-4 text-[0.85rem] font-extrabold text-sky-ink">
+                    {locale === "ar" ? "اعرف المزيد" : "Learn more"}
+                    <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1 ltr:rotate-180 ltr:group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </div>
               </Link>
             </li>
           ))}
-        </ol>
+        </ul>
+        <div className="mt-12 flex justify-center" data-reveal>
+          <ButtonLink href={`/${locale}/services`} variant="ghost">{dict.common.viewAll}</ButtonLink>
+        </div>
       </div>
     </section>
   );
@@ -348,40 +358,45 @@ function Services({ d, locale, services, index }: { d: SectionData; locale: Loca
 /* ----------------------------------------------------------- MAINTENANCE */
 function Maintenance({ d, locale, index }: { d: SectionData; locale: Locale; index: string }) {
   const points = arr(d.points);
-  const steps = locale === "ar" ? ["تشخيص دقيق", "تنفيذ احترافي", "اختبار قبل التسليم"] : ["Precise diagnosis", "Professional execution", "Tested before delivery"];
+  const steps = locale === "ar" ? ["استلام من موقعك", "صيانة بالمركز", "متابعة بعد أسبوعين"] : ["Collected from your site", "Repaired at our center", "Follow-up after 2 weeks"];
   return (
-    <section className="relative overflow-hidden bg-navy-950 text-white">
-      <div className="grid lg:grid-cols-2">
-        <div className="relative min-h-[420px] lg:min-h-[760px]">
-          <Media src={d.image as string} alt={t(d, "title", locale)} art="workshop" className="absolute inset-0" sizes="(min-width:1024px) 50vw, 100vw" />
-          <div className="absolute inset-x-0 bottom-0 grid grid-cols-3 bg-navy-950/85 backdrop-blur">
-            {steps.map((s, i) => (
-              <div key={s} className={cn("p-5 md:p-6", i > 0 && "border-s border-white/10")}>
-                <span className="font-display-latin text-xs text-leaf">{String(i + 1).padStart(2, "0")}</span>
-                <p className="mt-1 text-sm font-semibold md:text-base">{s}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="relative flex items-center">
-          <div className="absolute inset-0 bg-grid opacity-70" aria-hidden="true" />
-          <div className="relative w-full max-w-[660px] px-[clamp(1.25rem,5vw,4.5rem)] py-20">
-            <SectionHeading tone="dark" eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} />
-            <p className="mt-7 text-lg leading-relaxed text-navy-200" data-reveal>{t(d, "body", locale)}</p>
-            <ul className="mt-10 grid gap-px bg-white/10 sm:grid-cols-2">
+    <section className="section-y relative overflow-hidden bg-gradient-to-br from-navy-950 to-navy-900 text-white">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_10%,rgb(30_144_255/0.18),transparent_55%)]" aria-hidden="true" />
+      <div className="container-x relative grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <SectionHeading tone="dark" eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} />
+          <p className="mt-6 text-[1.05rem] leading-[1.9] text-navy-200" data-reveal>{t(d, "body", locale)}</p>
+          {points.length > 0 && (
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
               {points.map((p, i) => (
-                <li key={i} className={cn("flex items-center gap-3 bg-navy-950 p-5", points.length % 2 === 1 && i === points.length - 1 && "sm:col-span-2")} data-reveal style={{ ["--reveal-delay" as string]: `${i * 60}ms` }}>
-                  <Leaf className="h-3.5 w-3" />
-                  <span className="font-medium">{t(p, "title", locale)}</span>
+                <li key={i} className={cn("glass flex items-center gap-3 p-4", points.length % 2 === 1 && i === points.length - 1 && "sm:col-span-2")} data-reveal style={{ ["--reveal-delay" as string]: `${i * 60}ms` }}>
+                  <BadgeCheck className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
+                  <span className="font-semibold">{t(p, "title", locale)}</span>
                 </li>
               ))}
             </ul>
-            {t(d, "cta_label", locale) && (
-              <div className="mt-12" data-reveal>
-                <ButtonLink href={href(locale, d.cta_href, "/maintenance")} variant="leaf">{t(d, "cta_label", locale)}</ButtonLink>
-              </div>
-            )}
+          )}
+          {t(d, "cta_label", locale) && (
+            <div className="mt-9" data-reveal>
+              <ButtonLink href={href(locale, d.cta_href, "/maintenance#request")} variant="leaf">{t(d, "cta_label", locale)}</ButtonLink>
+            </div>
+          )}
+        </div>
+
+        <div className="relative overflow-hidden rounded-[18px] border border-white/10 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)]" data-reveal>
+          <Media src={d.image as string} alt={t(d, "title", locale)} art="field" reveal={false} className="aspect-[4/3]" sizes="(min-width:1024px) 50vw, 100vw" />
+          <div className="btn-gold absolute top-4 start-4 rounded-[14px] px-4 py-3 text-white">
+            <p className="font-display-latin text-3xl leading-none font-black">4</p>
+            <p className="mt-1 text-xs font-bold">{locale === "ar" ? "شهور ضمان على الصيانة" : "months maintenance warranty"}</p>
           </div>
+          <ol className="grid grid-cols-3 border-t border-white/10 bg-navy-950">
+            {steps.map((st, i) => (
+              <li key={st} className={cn("px-4 py-4 sm:px-5", i > 0 && "border-s border-white/10")}>
+                <span className="font-display-latin text-xs font-bold text-gold">{String(i + 1).padStart(2, "0")}</span>
+                <p className="mt-1 text-[0.8rem] leading-snug font-semibold sm:text-sm">{st}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
@@ -389,23 +404,26 @@ function Maintenance({ d, locale, index }: { d: SectionData; locale: Locale; ind
 }
 
 /* ------------------------------------------------------------------- WHY */
+const WHY_ICONS = [Award, Package, Headset, Truck, Settings, ShieldCheck];
 function Why({ d, locale, index }: { d: SectionData; locale: Locale; index: string }) {
   const items = arr(d.items);
   return (
-    <section className="section-y bg-white">
+    <section className="section-y bg-navy-900">
       <div className="container-x">
-        <SectionHeading eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} />
-        <ul className="mt-16 grid border-s border-t border-line sm:grid-cols-2 lg:grid-cols-4">
-          {items.map((it, i) => (
-            <li key={i} className="group relative min-h-[200px] border-e border-b border-line p-8 transition-colors duration-300 hover:bg-navy-900" data-reveal style={{ ["--reveal-delay" as string]: `${(i % 4) * 70}ms` }}>
-              <div className="flex items-center justify-between">
-                <span className="font-display-latin text-sm text-muted group-hover:text-navy-300">{String(i + 1).padStart(2, "0")}</span>
-                <Leaf className="h-4 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
-              </div>
-              <h3 className="mt-12 text-xl leading-snug font-bold text-navy-900 transition-colors group-hover:text-white">{t(it, "title", locale)}</h3>
-              {t(it, "description", locale) && <p className="mt-3 text-sm text-muted group-hover:text-navy-200">{t(it, "description", locale)}</p>}
-            </li>
-          ))}
+        <SectionHeading align="center" tone="dark" eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} description={t(d, "description", locale)} />
+        <ul className="mt-12 grid gap-4.5 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
+          {items.map((it, i) => {
+            const Icon = WHY_ICONS[i % WHY_ICONS.length];
+            return (
+              <li key={i} className="glass px-5 py-7 text-center transition-all duration-300 hover:-translate-y-[3px] hover:bg-white/[0.13]" data-reveal style={{ ["--reveal-delay" as string]: `${(i % 4) * 70}ms` }}>
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/15 text-gold">
+                  <Icon className="h-7 w-7" strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 text-[0.98rem] font-extrabold text-white">{t(it, "title", locale)}</h3>
+                {t(it, "description", locale) && <p className="mt-2 text-[0.82rem] leading-[1.8] text-navy-300">{t(it, "description", locale)}</p>}
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>
@@ -416,18 +434,18 @@ function Why({ d, locale, index }: { d: SectionData; locale: Locale; index: stri
 function Projects({ d, locale, projects, index }: { d: SectionData; locale: Locale; projects: Project[]; index: string }) {
   const dict = getDictionary(locale);
   return (
-    <section className="section-y bg-paper">
+    <section className="section-y bg-white">
       <div className="container-x">
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeading eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} description={t(d, "description", locale)} />
-          <ButtonLink href={`/${locale}/projects`} variant="ghost" className="shrink-0">{dict.common.viewAll}</ButtonLink>
-        </div>
-        <div className="mt-14 grid gap-4 md:grid-cols-3">
+        <SectionHeading align="center" eyebrow={t(d, "eyebrow", locale)} index={index} title={t(d, "title", locale)} description={t(d, "description", locale)} />
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
           {projects.slice(0, 6).map((p, i) => (
             <div key={p.id} className={cn(i === 0 && projects.length > 2 && "md:col-span-2 md:row-span-2")}>
               <ProjectCard p={p} locale={locale} index={i} tall={i === 0 && projects.length > 2} />
             </div>
           ))}
+        </div>
+        <div className="mt-12 flex justify-center" data-reveal>
+          <ButtonLink href={`/${locale}/projects`} variant="ghost">{dict.common.viewAll}</ButtonLink>
         </div>
       </div>
     </section>

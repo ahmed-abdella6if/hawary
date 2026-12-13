@@ -32,15 +32,14 @@ export default async function WarrantyPage({ params }: PageProps<"/[lang]/warran
       <PageHero locale={lang} eyebrow={pick(hero, "eyebrow", lang)} title={pick(hero, "title", lang)} description={pick(hero, "description", lang)} art="field" crumbs={[{ label: dict.nav.warranty }]} />
       <section className="section-y bg-white">
         <div className="container-x">
-          <ol className="grid gap-px bg-line md:grid-cols-2">
+          <ol className="grid gap-5 md:grid-cols-2">
             {list.map((it, i) => {
               const Icon = ICONS[i % ICONS.length];
               const pts = lines(pick(it, "details", lang));
               return (
-                <li key={i} className="group relative flex flex-col bg-white p-9 md:p-12" data-reveal style={{ ["--reveal-delay" as string]: `${(i % 2) * 90}ms` }}>
-                  <span className="absolute inset-y-0 start-0 w-[3px] origin-top scale-y-0 bg-leaf transition-transform duration-500 group-hover:scale-y-100" aria-hidden="true" />
-                  <div className="flex items-start justify-between">
-                    <span className="flex h-14 w-14 items-center justify-center bg-navy-900 text-leaf">
+                <li key={i} className="card card-hover relative flex flex-col overflow-hidden p-8 md:p-10" data-reveal style={{ ["--reveal-delay" as string]: `${(i % 2) * 90}ms` }}>
+                                    <div className="flex items-start justify-between">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-900 text-gold">
                       <Icon className="h-6 w-6" aria-hidden="true" />
                     </span>
                     <span className="font-display-latin text-5xl font-black text-navy-100">{String(i + 1).padStart(2, "0")}</span>

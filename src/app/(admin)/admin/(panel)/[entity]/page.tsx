@@ -31,7 +31,7 @@ export default async function EntityListPage({ params }: PageProps<"/admin/[enti
     return {
       id: r.id as string,
       title: String(r[def.titleField] ?? ""),
-      subtitle: [brand?.name, cat?.name_ar, r.location_ar as string, r.slug as string].filter(Boolean).join(" · "),
+      subtitle: [cat?.name_ar, brand?.name, r.location_ar as string].filter(Boolean).join(" · "),
       image: (r.logo_url as string) || (r.cover_image_url as string) || (r.image_url as string) || imgs[0] || null,
       is_published: r.is_published as boolean | undefined,
       is_featured: r.is_featured as boolean | undefined,

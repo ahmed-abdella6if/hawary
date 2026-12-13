@@ -1,42 +1,50 @@
 @import "tailwindcss";
 
 /* ==================================================================
-   AL HAWARY design tokens — derived from the official logo
-   Navy  #0D2E3F  (logo mark + wordmark)   → primary
-   Leaf  #03FE01  (logo leaf)              → accent (on dark surfaces / decorative)
-   Leaf-ink #0A7A1C                         → accessible green for text on light
+   Design tokens — client-approved "EL-HAWARY" look
+   Navy  #071e34 / #0b3d6b  → dark surfaces, headings
+   Gold  #f0a500            → primary accent (kept under the "leaf" name so
+                              every existing component picks it up)
+   Sky   #1e90ff            → accent on light surfaces
    ================================================================== */
 @theme {
-  --color-navy-950: #061923;
-  --color-navy-900: #0d2e3f;
-  --color-navy-800: #123a4e;
-  --color-navy-700: #1b4a61;
-  --color-navy-600: #2a5f78;
-  --color-navy-500: #3f7690;
-  --color-navy-300: #8fb0bf;
-  --color-navy-200: #c3d5dd;
-  --color-navy-100: #e3ecf0;
-  --color-navy-50: #f1f6f8;
+  --color-navy-950: #071e34;
+  --color-navy-900: #0b3d6b;
+  --color-navy-800: #0f4a80;
+  --color-navy-700: #1a5a91;
+  --color-navy-600: #2d6fa8;
+  --color-navy-500: #5a7a99;
+  --color-navy-300: #90b8d8;
+  --color-navy-200: #b0cce6;
+  --color-navy-100: #d4e8f5;
+  --color-navy-50: #edf5ff;
 
-  --color-leaf: #03fe01;
-  --color-leaf-300: #6dff6c;
-  --color-leaf-500: #13d612;
-  --color-leaf-600: #0b9e1a;
-  --color-leaf-ink: #0a7a1c;
-  --color-leaf-50: #ecffec;
+  --color-leaf: #f0a500;
+  --color-leaf-300: #ffbf2e;
+  --color-leaf-500: #e09a00;
+  --color-leaf-600: #d48500;
+  --color-leaf-ink: #0b6fd1;
+  --color-leaf-50: #edf5ff;
 
-  --color-paper: #f5f7f6;
-  --color-sand: #eef1ef;
-  --color-line: #dbe3e6;
-  --color-ink: #0d2e3f;
-  --color-muted: #557080;
+  --color-sky: #1e90ff;
+  --color-sky-ink: #0b6fd1;
+  --color-gold: #f0a500;
+  --color-whatsapp: #25d366;
+
+  --color-paper: #f4f8fc;
+  --color-sand: #edf5ff;
+  --color-line: #d4e8f5;
+  --color-ink: #142535;
+  --color-muted: #5a7a99;
 
   --color-danger: #c4342d;
   --color-warning: #b7791f;
   --color-info: #2a6fdb;
 
-  --font-sans: var(--font-plex-arabic), var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), var(--font-plex-arabic), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-tajawal), var(--font-cairo), ui-sans-serif, sans-serif;
+
+  --radius-card: 18px;
 
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
@@ -44,7 +52,7 @@
 
 :root {
   color-scheme: light;
-  --header-h: 76px;
+  --header-h: 72px;
 }
 
 html {
@@ -62,18 +70,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-[lang="en"] body,
-body:lang(en) {
-  --font-sans: var(--font-plex), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
-}
 
 ::selection {
-  background: var(--color-leaf);
-  color: var(--color-navy-950);
+  background: var(--color-sky);
+  color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-leaf-600);
+  outline: 2px solid var(--color-sky);
   outline-offset: 3px;
 }
 
@@ -89,15 +93,59 @@ body:lang(en) {
   padding-block: clamp(4.5rem, 9vw, 8.5rem);
 }
 
-/* Diagonal cut echoing the slanted bars of the logo mark */
+/* Rounded surfaces (names kept from the earlier design so call sites don't change) */
 @utility cut-corner {
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 56px), calc(100% - 56px) 100%, 0 100%);
+  border-radius: var(--radius-card);
+  overflow: hidden;
 }
 @utility cut-corner-start {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 56px 100%, 0 calc(100% - 56px));
+  border-radius: var(--radius-card);
+  overflow: hidden;
 }
 @utility cut-corner-sm {
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+@utility card {
+  border-radius: var(--radius-card);
+  background: #fff;
+  box-shadow: 0 4px 20px rgb(7 30 52 / 0.07);
+  border: 2px solid transparent;
+  transition: transform 0.35s var(--ease-out-quart), box-shadow 0.35s, border-color 0.35s;
+}
+@utility card-hover {
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 45px rgb(11 61 107 / 0.15);
+    border-color: var(--color-sky);
+  }
+}
+@utility glass {
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 14px;
+}
+@utility glass-strong {
+  background: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.3);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgb(0 0 0 / 0.15), inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+@utility btn-gold {
+  background: linear-gradient(135deg, var(--color-gold), #d48500);
+  box-shadow: 0 6px 22px rgb(240 165 0 / 0.35);
+}
+@utility btn-wa {
+  background: linear-gradient(135deg, #25d366, #1a9e4a);
+}
+@utility divider-grad {
+  height: 4px;
+  width: 55px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-sky), var(--color-gold));
 }
 
 /* Engineering grid background */
@@ -109,8 +157,8 @@ body:lang(en) {
 }
 @utility bg-grid-ink {
   background-image:
-    linear-gradient(to right, rgb(13 46 63 / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(13 46 63 / 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgb(11 61 107 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(11 61 107 / 0.06) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
@@ -122,6 +170,7 @@ body:lang(en) {
 /* ---------- Typography ---------- */
 @layer base {
   h1, h2, h3, h4 {
+    font-family: var(--font-display);
     text-wrap: balance;
     letter-spacing: -0.01em;
   }
@@ -136,7 +185,7 @@ body:lang(en) {
 }
 
 .font-display-latin {
-  font-family: var(--font-archivo), ui-sans-serif, sans-serif;
+  font-family: var(--font-display);
   font-feature-settings: "tnum";
 }
 

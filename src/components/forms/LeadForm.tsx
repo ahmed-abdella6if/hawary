@@ -36,7 +36,10 @@ export function LeadForm({
     req("full_name");
     req("phone");
     if (type === "general" || type === "product") req("message");
-    if (type === "maintenance") req("problem_description");
+    if (type === "maintenance") {
+      req("location");
+      req("problem_description");
+    }
     const phone = String(fd.get("phone") ?? "").trim();
     if (phone && !PHONE_RE.test(phone)) e.phone = t.invalidPhone;
     const email = String(fd.get("email") ?? "").trim();
@@ -135,7 +138,7 @@ export function LeadForm({
 
   if (state === "done") {
     return (
-      <div role="status" aria-live="polite" className={cn("flex flex-col items-start gap-5 p-10", dark ? "bg-navy-800 text-white" : "border border-leaf-600/30 bg-leaf-50")}>
+      <div role="status" aria-live="polite" className={cn("flex flex-col items-start gap-5 rounded-[18px] p-10", dark ? "bg-navy-800 text-white" : "border border-navy-100 bg-navy-50")}>
         <CheckCircle2 className="h-12 w-12 text-leaf-600" aria-hidden="true" />
         <h3 className="text-2xl font-bold">{t.successTitle}</h3>
         <p className={dark ? "text-navy-200" : "text-navy-800"}>{t.successBody}</p>
@@ -144,7 +147,7 @@ export function LeadForm({
             {t.reference}: <span className="font-display-latin" dir="ltr">#{ref}</span>
           </p>
         )}
-        <button type="button" onClick={reset} className={cn("mt-2 h-12 px-6 text-sm font-semibold", dark ? "bg-leaf text-navy-950" : "bg-navy-900 text-white")}>
+        <button type="button" onClick={reset} className={cn("mt-2 h-12 rounded-[10px] px-6 text-sm font-extrabold", dark ? "bg-leaf text-navy-950" : "bg-navy-900 text-white")}>
           {t.newRequest}
         </button>
       </div>
@@ -167,9 +170,9 @@ export function LeadForm({
 
   const inputCls = (name: string) =>
     cn(
-      "h-13 w-full border bg-white px-4 text-[0.95rem] text-navy-900 outline-none transition-[border-color,box-shadow] placeholder:text-navy-300",
-      "focus:border-navy-900 focus:ring-4 focus:ring-navy-900/8",
-      errors[name] ? "border-danger" : "border-line",
+      "h-12 w-full rounded-[9px] border-2 bg-white px-4 text-[0.92rem] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-navy-300",
+      "focus:border-sky focus:ring-4 focus:ring-sky/10",
+      errors[name] ? "border-danger" : "border-navy-100",
     );
   const input = (name: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <input id={`${type}-${name}`} name={name} className={inputCls(name)} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${type}-${name}-err` : undefined} {...props} />
@@ -188,16 +191,16 @@ export function LeadForm({
       </div>
 
       {product && (
-        <div className={cn("sm:col-span-2 border-s-4 border-leaf-500 px-4 py-3", dark ? "bg-navy-800" : "bg-paper")}>
+        <div className={cn("sm:col-span-2 rounded-e-[10px] border-s-4 border-gold px-4 py-3", dark ? "bg-navy-800" : "bg-paper")}>
           <p className="text-xs text-muted">{t.inquiryAbout}</p>
           <p className="font-semibold">{product.name}</p>
         </div>
       )}
 
       {field("full_name", t.fullName, input("full_name", { autoComplete: "name", maxLength: 120 }), { required: true })}
-      {type !== "general" && type !== "product" && field("company_name", t.companyName, input("company_name", { autoComplete: "organization", maxLength: 160 }))}
+      {type === "quote" && field("company_name", t.companyName, input("company_name", { autoComplete: "organization", maxLength: 160 }))}
       {field("phone", t.phone, input("phone", { type: "tel", autoComplete: "tel", inputMode: "tel", dir: "ltr", maxLength: 20, className: cn(inputCls("phone"), "rtl:text-right") }), { required: true })}
-      {field("email", t.email, input("email", { type: "email", autoComplete: "email", dir: "ltr", maxLength: 160, className: cn(inputCls("email"), "rtl:text-right") }))}
+      {type !== "maintenance" && field("email", t.email, input("email", { type: "email", autoComplete: "email", dir: "ltr", maxLength: 160, className: cn(inputCls("email"), "rtl:text-right") }))}
 
       {type === "general" && field("subject", t.subject, input("subject", { maxLength: 200 }), { full: true })}
 
@@ -222,20 +225,19 @@ export function LeadForm({
 
       {type === "maintenance" && (
         <>
+          {field("location", t.workLocation, input("location", { maxLength: 200, autoComplete: "street-address" }), { required: true })}
           {field("equipment_type", t.equipmentType, input("equipment_type", { maxLength: 120 }))}
-          {field("product_model", t.model, input("product_model", { maxLength: 120 }))}
-          {field("location", t.workLocation, input("location", { maxLength: 200 }), { full: true })}
           {field("problem_description", t.problem, textarea("problem_description", 5), { required: true, full: true })}
           <div className="flex flex-col gap-2 sm:col-span-2">
             <span className={cn("text-sm font-medium", dark ? "text-navy-100" : "text-navy-900")}>{t.attachments}</span>
-            <label className={cn("flex cursor-pointer items-center gap-3 border border-dashed px-4 py-4 text-sm transition-colors hover:border-navy-900", dark ? "border-white/25 text-navy-200" : "border-navy-200 text-muted")}>
+            <label className={cn("flex cursor-pointer items-center gap-3 rounded-[10px] border-2 border-dashed px-4 py-4 text-sm transition-colors hover:border-navy-900", dark ? "border-white/25 text-navy-200" : "border-navy-200 text-muted")}>
               <Paperclip className="h-4 w-4" aria-hidden="true" />
               <span>{t.attachmentsHint}</span>
               <input
                 type="file"
                 className="sr-only"
                 multiple
-                accept={[...ATTACHMENT_RULES.image.types, ...ATTACHMENT_RULES.video.types].join(",")}
+                accept={ATTACHMENT_RULES.image.types.join(",")}
                 onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }}
                 disabled={busy || files.length >= ATTACHMENT_RULES.maxFiles}
               />
@@ -243,7 +245,7 @@ export function LeadForm({
             {files.length > 0 && (
               <ul className="grid gap-2">
                 {files.map((f, i) => (
-                  <li key={i} className={cn("flex items-center justify-between gap-3 px-3 py-2 text-sm", dark ? "bg-navy-800" : "bg-paper")}>
+                  <li key={i} className={cn("flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm", dark ? "bg-navy-800" : "bg-paper")}>
                     <span className="truncate" dir="ltr">{f.name}</span>
                     <span className="flex items-center gap-3">
                       <span className="text-xs text-muted" dir="ltr">{(f.size / 1024 / 1024).toFixed(1)} MB</span>
@@ -263,7 +265,7 @@ export function LeadForm({
       {(type === "general" || type === "product") && field("message", t.message, textarea("message", 5), { required: true, full: true })}
 
       {state === "error" && (
-        <p role="alert" className="flex items-start gap-2 border border-danger/30 bg-danger/5 p-4 text-sm text-danger sm:col-span-2">
+        <p role="alert" className="flex items-start gap-2 rounded-[10px] border border-danger/30 bg-danger/5 p-4 text-sm text-danger sm:col-span-2">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {errorMsg}
         </p>
       )}
@@ -274,7 +276,7 @@ export function LeadForm({
           type="submit"
           disabled={busy}
           className={cn(
-            "inline-flex h-13 min-w-48 items-center justify-center gap-2 px-8 font-semibold transition-colors disabled:cursor-wait disabled:opacity-70",
+            "inline-flex h-13 min-w-48 items-center justify-center gap-2 rounded-[10px] px-8 font-extrabold transition-all hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70",
             dark ? "bg-leaf text-navy-950 hover:bg-leaf-300" : "bg-navy-900 text-white hover:bg-navy-800",
           )}
         >

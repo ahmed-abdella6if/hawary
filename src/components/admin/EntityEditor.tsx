@@ -16,7 +16,7 @@ export function EntityEditor({ entity, initial, relations, canDelete }: { entity
   const def = ENTITIES[entity];
   const isNew = !initial?.id;
   const [values, setValues] = useState<Record<string, unknown>>(
-    initial ?? { is_published: entity === "product_categories" || entity === "brands" || entity === "services", sort_order: 0, images: [], specs: [], models: [] },
+    initial ?? { is_published: true, sort_order: 0, images: [], specs: [], models: [] },
   );
   const [dirty, setDirty] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -91,18 +91,18 @@ export function EntityEditor({ entity, initial, relations, canDelete }: { entity
         </div>
         <aside className="grid content-start gap-4">
           <div className="grid gap-4 border border-line bg-white p-5">
-            <h2 className="font-bold">النشر والعرض</h2>
+            <h2 className="font-bold">الظهور على الموقع</h2>
             {def.fields.filter((f) => f.type === "boolean" || (f.type === "number" && f.name !== "year")).map((f) => (
               <FieldInput key={f.name} f={f} values={values} set={set} relations={relations} />
             ))}
           </div>
           {entity === "projects" && (
             <p className="border border-warning/30 bg-warning/10 p-4 text-xs leading-relaxed">
-              لا تنشر اسم العميل إلا بعد الحصول على إذنه. استخدم صور المشروع الحقيقية فقط.
+              استخدم صور المشروع الحقيقية فقط.
             </p>
           )}
           {entity === "brands" && (
-            <p className="border border-warning/30 bg-warning/10 p-4 text-xs leading-relaxed">استخدم الشعار الرسمي للعلامة كما هو دون تعديل.</p>
+            <p className="border border-warning/30 bg-warning/10 p-4 text-xs leading-relaxed">استخدم الشعار الرسمي للبراند كما هو دون تعديل. أضف فقط البراندات التي تتعامل معها الشركة فعلًا.</p>
           )}
         </aside>
       </div>

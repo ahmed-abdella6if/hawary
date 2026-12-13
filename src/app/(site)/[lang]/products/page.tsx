@@ -6,7 +6,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getBrands, getCategories, getPageContent, getProducts } from "@/lib/data";
 import { PageHero } from "@/components/site/blocks";
 import { ProductCard, CategoryCard } from "@/components/site/cards";
-import { ButtonLink, EmptyState, Leaf, SectionHeading, cn } from "@/components/ui/primitives";
+import { ButtonLink, EmptyState, Leaf, cn } from "@/components/ui/primitives";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/products">) {
@@ -50,12 +50,12 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
         <section className="border-b border-line bg-white">
           <div className="container-x flex flex-col gap-6 py-8 md:flex-row md:items-center md:justify-between">
             <p className="flex items-center gap-3 font-semibold text-navy-900">
-              <Leaf className="h-3.5 w-3" /> {dict.common.authorizedDistributor}
+              <Leaf className="h-3.5 w-3" /> {dict.common.brandsTitle}
             </p>
             <ul className="flex flex-wrap gap-3">
               {brands.map((b) => (
                 <li key={b.id}>
-                  <Link href={`/${lang}/brands/${b.slug}`} className="group flex h-14 items-center gap-3 border border-line px-6 transition-colors hover:border-navy-900">
+                  <Link href={`/${lang}/brands/${b.slug}`} className="group flex h-14 items-center gap-3 rounded-[18px] border border-line px-6 transition-colors hover:border-navy-900">
                     <span className="font-display-latin text-xl font-black tracking-tight text-navy-900">{b.name}</span>
                     <ArrowUpRight className="h-4 w-4 text-muted transition-colors group-hover:text-navy-900 rtl:-scale-x-100" aria-hidden="true" />
                   </Link>
@@ -68,7 +68,7 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
 
       <section className="section-y bg-paper">
         <div className="container-x">
-          {/* filters */}
+          {/* five main categories */}
           <nav aria-label={dict.common.category} className="scroll-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
             <FilterLink href={qs({ brand: activeBrand?.slug })} active={!activeCat}>{dict.common.all}</FilterLink>
             {categories.map((c) => (
@@ -77,41 +77,41 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
               </FilterLink>
             ))}
           </nav>
-          {brands.length > 1 && (
-            <nav aria-label={dict.common.brand} className="mt-3 flex flex-wrap gap-2">
-              <FilterLink small href={qs({ category: activeCat?.slug })} active={!activeBrand}>{dict.common.all}</FilterLink>
-              {brands.map((b) => (
-                <FilterLink small key={b.id} href={qs({ category: activeCat?.slug, brand: b.slug })} active={activeBrand?.id === b.id}>{b.name}</FilterLink>
-              ))}
-            </nav>
+          {activeBrand && (
+            <p className="mt-4 flex items-center gap-3 text-sm text-muted">
+              {lang === "ar" ? "منتجات" : "Products by"} <strong className="font-display-latin text-navy-900">{activeBrand.name}</strong>
+              <Link href={qs({ category: activeCat?.slug })} className="underline underline-offset-4 hover:text-navy-900">{lang === "ar" ? "عرض الكل" : "Show all"}</Link>
+            </p>
           )}
 
-          <div className="mt-12">
+          {!activeCat && !activeBrand && categories.length > 0 && (
+            <div className="mt-10 grid auto-rows-[260px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((c, i) => (
+                <CategoryCard key={c.id} c={c} locale={lang} index={i} large={i === 0} placeholder={dict.common.placeholderNote} />
+              ))}
+            </div>
+          )}
+
+          <div className="mt-14">
             {products.length > 0 ? (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {products.map((p, i) => (
-                  <ProductCard key={p.id} p={p} locale={lang} index={i} />
-                ))}
-              </div>
-            ) : (
+              <>
+                {!activeCat && (
+                  <h2 className="mb-8 flex items-center gap-3 text-2xl font-bold text-navy-900">
+                    <Leaf className="h-4 w-3" /> {lang === "ar" ? "كل المنتجات" : "All products"}
+                  </h2>
+                )}
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {products.map((p, i) => (
+                    <ProductCard key={p.id} p={p} locale={lang} index={i} />
+                  ))}
+                </div>
+              </>
+            ) : activeCat || activeBrand ? (
               <EmptyState title={dict.common.emptyProducts} action={<ButtonLink href={`/${lang}/contact?form=quote`}>{dict.common.requestQuote}</ButtonLink>} />
-            )}
+            ) : null}
           </div>
         </div>
       </section>
-
-      {!activeCat && products.length === 0 && categories.length > 0 && (
-        <section className="section-y bg-white">
-          <div className="container-x">
-            <SectionHeading eyebrow={dict.common.category} title={lang === "ar" ? "فئات المنتجات" : "Product categories"} />
-            <div className="mt-12 grid auto-rows-[280px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {categories.map((c, i) => (
-                <CategoryCard key={c.id} c={c} locale={lang} index={i} placeholder={dict.common.placeholderNote} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       <section className="bg-navy-900 text-white">
         <div className="container-x flex flex-col items-start justify-between gap-6 py-14 md:flex-row md:items-center">
@@ -123,16 +123,16 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
   );
 }
 
-function FilterLink({ href, active, children, small }: { href: string; active: boolean; children: React.ReactNode; small?: boolean }) {
+function FilterLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
     <Link
       href={href}
       scroll={false}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "shrink-0 border whitespace-nowrap transition-colors",
-        small ? "px-3.5 py-1.5 text-sm" : "px-5 py-2.5 font-medium",
-        active ? "border-navy-900 bg-navy-900 text-white" : "border-line bg-white text-navy-800 hover:border-navy-900",
+        "shrink-0 rounded-full border-2 whitespace-nowrap transition-colors",
+        "px-5 py-2 text-[0.9rem] font-extrabold",
+        active ? "border-navy-900 bg-navy-900 text-white" : "border-navy-100 bg-white text-muted hover:border-sky hover:text-sky-ink",
       )}
     >
       {children}

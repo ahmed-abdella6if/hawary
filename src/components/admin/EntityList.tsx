@@ -100,7 +100,7 @@ export function EntityList({ entity, rows: initial, hasPublish, hasFeatured }: {
               )}
               {hasPublish && (
                 <label className="flex items-center gap-2 text-xs text-muted">
-                  <span className="hidden sm:inline">منشور</span> <Switch checked={!!r.is_published} onChange={(v) => toggle(r.id, "is_published", v)} label={`منشور: ${r.title}`} />
+                  <span className="hidden sm:inline">ظاهر</span> <Switch checked={!!r.is_published} onChange={(v) => toggle(r.id, "is_published", v)} label={`ظاهر على الموقع: ${r.title}`} />
                 </label>
               )}
               <Link href={`/admin/${entity}/${r.id}`} className="flex h-9 w-9 items-center justify-center border border-line hover:border-navy-900" aria-label={`تعديل ${r.title}`}>

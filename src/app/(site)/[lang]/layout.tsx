@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { IBM_Plex_Sans_Arabic, IBM_Plex_Sans, Archivo } from "next/font/google";
+import { Cairo, Tajawal } from "next/font/google";
 import "../../globals.css";
 import { dirOf, isLocale, locales, pick } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getContactInfo } from "@/lib/data";
+import { getCategories, getContactInfo } from "@/lib/data";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Reveal } from "@/components/site/Reveal";
@@ -13,16 +13,15 @@ import { waLink } from "@/lib/phone";
 import { SITE_URL } from "@/lib/supabase/env";
 import { JsonLd } from "@/lib/seo";
 
-const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["300", "400", "500", "600", "700"], variable: "--font-plex-arabic", display: "swap" });
-const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
-const archivo = Archivo({ subsets: ["latin"], weight: ["500", "700", "800", "900"], variable: "--font-archivo", display: "swap" });
+const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800", "900"], variable: "--font-cairo", display: "swap" });
+const tajawal = Tajawal({ subsets: ["arabic", "latin"], weight: ["500", "700", "800", "900"], variable: "--font-tajawal", display: "swap" });
 
 export const revalidate = 300;
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export const viewport: Viewport = { themeColor: "#0d2e3f", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#071e34", width: "device-width", initialScale: 1 };
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -46,7 +45,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = getDictionary(lang);
-  const contact = await getContactInfo();
+  const [contact, categories] = await Promise.all([getContactInfo(), getCategories()]);
   const wa = waLink(contact.whatsapp, lang === "ar" ? "مرحبًا، أود الاستفسار عن خدمات الهواري" : "Hello, I'd like to ask about AL HAWARY's services");
 
   const org = {
@@ -66,22 +65,22 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   };
 
   return (
-    <html lang={lang} dir={dirOf(lang)} className={`${plexArabic.variable} ${plex.variable} ${archivo.variable}`} suppressHydrationWarning>
+    <html lang={lang} dir={dirOf(lang)} className={`${cairo.variable} ${tajawal.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={JsonLd({ data: org })} />
       </head>
       <body className="min-h-dvh">
-        <Header locale={lang} dict={dict} phone={contact.phones[0]} email={contact.email} />
+        <Header locale={lang} dict={dict} phone={contact.phones[0]} email={contact.email} whatsapp={wa} />
         <main id="main">{children}</main>
-        <Footer locale={lang} dict={dict} contact={contact} />
+        <Footer locale={lang} dict={dict} contact={contact} categories={categories} />
         {wa && (
           <a
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={dict.common.whatsapp}
-            className="group fixed bottom-6 end-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgb(0_0_0/0.45)] transition-transform hover:scale-105"
+            className="group fixed bottom-6 end-6 z-40 ltr:end-auto ltr:start-6 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgb(0_0_0/0.45)] transition-transform hover:scale-105"
           >
             <span className="absolute inset-0 rounded-full bg-[#25D366] [animation:pulse-ring_2.4s_ease-out_infinite]" aria-hidden="true" />
             <SocialIcon name="whatsapp" className="relative h-7 w-7" />

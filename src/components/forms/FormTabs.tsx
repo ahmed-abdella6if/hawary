@@ -35,7 +35,7 @@ export function FormTabs({ locale, t, initial = "quote", categories }: { locale:
           >
             <Icon className="h-5 w-5" aria-hidden="true" />
             {label}
-            <span className={cn("absolute inset-x-0 -bottom-px h-[3px] bg-leaf-500 transition-transform duration-300", tab === key ? "scale-x-100" : "scale-x-0")} />
+            <span className={cn("absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-sky transition-transform duration-300", tab === key ? "scale-x-100" : "scale-x-0")} />
           </button>
         ))}
       </div>

@@ -85,7 +85,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
               <th className="px-4 py-3 text-start font-semibold">#</th>
               <th className="px-4 py-3 text-start font-semibold">العميل</th>
               <th className="px-4 py-3 text-start font-semibold">النوع</th>
-              <th className="px-4 py-3 text-start font-semibold">المنتج / المعدة</th>
+              <th className="px-4 py-3 text-start font-semibold">المنتج / الموتور</th>
               <th className="px-4 py-3 text-start font-semibold">التاريخ</th>
               <th className="px-4 py-3 text-start font-semibold">الحالة</th>
               <th className="px-4 py-3 text-start font-semibold">تواصل</th>

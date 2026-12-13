@@ -47,7 +47,8 @@ export const leadSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("maintenance"), ...base,
-    company_name: opt(160), equipment_type: opt(120), product_model: opt(120), problem_description: z.string().trim().min(5).max(5000), location: opt(200),
+    company_name: opt(160), equipment_type: opt(120), product_model: opt(120), problem_description: z.string().trim().min(5).max(5000),
+    location: z.string().trim().min(2).max(200),
     attachments: z
       .array(z.object({ path: z.string().max(300), name: z.string().max(200), type: z.string().max(80), size: z.number().int().positive() }))
       .max(ATTACHMENT_RULES.maxFiles)

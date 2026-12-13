@@ -2,7 +2,7 @@
 
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const NAVY = "#0d2e3f";
+const NAVY = "#0b3d6b";
 const STATUS_COLORS: Record<string, string> = { new: "#2a6fdb", contacted: "#b7791f", in_progress: "#3f7690", completed: "#0b9e1a", cancelled: "#c4342d" };
 
 export function LeadsOverTime({ data }: { data: { day: string; count: number }[] }) {

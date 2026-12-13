@@ -8,46 +8,50 @@ export function cn(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
 }
 
-/** The leaf shape from the logo, used as a bullet / accent mark. */
+/** Small accent mark used as a bullet (gold). */
 export function Leaf({ className = "h-3 w-3" }: { className?: string }) {
   return (
     <svg viewBox="0 0 20 26" aria-hidden="true" className={cn("shrink-0", className)}>
-      <path d="M0 26V12Q0 6.5 5 4.3L20 0V14Q20 18.5 15.5 20.5Z" fill="#03FE01" />
+      <path d="M0 26V12Q0 6.5 5 4.3L20 0V14Q20 18.5 15.5 20.5Z" fill="var(--color-gold)" />
     </svg>
   );
 }
 
-export function Eyebrow({ children, tone = "light", index }: { children: ReactNode; tone?: "light" | "dark"; index?: string }) {
+export function Eyebrow({ children, tone = "light" }: { children: ReactNode; tone?: "light" | "dark"; index?: string }) {
   return (
-    <p className={cn("flex items-center gap-3 text-[0.8rem] font-semibold tracking-[0.08em] uppercase", tone === "dark" ? "text-navy-200" : "text-leaf-ink")}>
-      {index && <span className={cn("font-display-latin tabular-nums", tone === "dark" ? "text-leaf" : "text-navy-900")}>{index}</span>}
-      <span className={cn("h-px w-8", tone === "dark" ? "bg-leaf" : "bg-leaf-600")} />
-      <span>{children}</span>
+    <p
+      className={cn(
+        "inline-flex items-center rounded-full px-4 py-1.5 text-[0.78rem] font-extrabold tracking-[0.04em]",
+        tone === "dark" ? "bg-white/10 text-gold" : "bg-navy-50 text-sky-ink",
+      )}
+    >
+      {children}
     </p>
   );
 }
 
 export function SectionHeading({
-  eyebrow, title, description, tone = "light", index, align = "start", className, as: H = "h2",
+  eyebrow, title, description, tone = "light", align = "start", className, as: H = "h2",
 }: {
   eyebrow?: string; title: string; description?: string; tone?: "light" | "dark"; index?: string; align?: "start" | "center";
   className?: string; as?: "h1" | "h2";
 }) {
   return (
-    <div className={cn("max-w-3xl", align === "center" && "mx-auto text-center [&>p:first-child]:justify-center", className)} data-reveal>
-      {eyebrow && <Eyebrow tone={tone} index={index}>{eyebrow}</Eyebrow>}
-      <H className={cn("mt-5 text-[clamp(1.9rem,3.6vw,3.1rem)] leading-[1.2] font-bold", tone === "dark" ? "text-white" : "text-navy-900")}>{title}</H>
-      {description && <p className={cn("mt-5 text-lg leading-relaxed", tone === "dark" ? "text-navy-200" : "text-muted")}>{description}</p>}
+    <div className={cn("max-w-3xl", align === "center" && "mx-auto text-center", className)} data-reveal>
+      {eyebrow && <Eyebrow tone={tone}>{eyebrow}</Eyebrow>}
+      <H className={cn("mt-4 text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.25] font-extrabold", tone === "dark" ? "text-white" : "text-navy-900")}>{title}</H>
+      <div className={cn("divider-grad mt-4", align === "center" && "mx-auto")} aria-hidden="true" />
+      {description && <p className={cn("mt-4 text-base leading-[1.9] sm:text-[1.05rem]", tone === "dark" ? "text-navy-300" : "text-muted")}>{description}</p>}
     </div>
   );
 }
 
 type BtnVariant = "primary" | "leaf" | "ghost" | "outline-light" | "link";
 const btn: Record<BtnVariant, string> = {
-  primary: "bg-navy-900 text-white hover:bg-navy-800",
-  leaf: "bg-leaf text-navy-950 hover:bg-leaf-300",
-  ghost: "border border-navy-900/15 text-navy-900 hover:border-navy-900 hover:bg-navy-900 hover:text-white",
-  "outline-light": "border border-white/30 text-white hover:border-leaf hover:text-leaf",
+  primary: "bg-navy-900 text-white hover:bg-navy-800 hover:-translate-y-0.5",
+  leaf: "btn-gold text-white hover:-translate-y-0.5 hover:shadow-[0_10px_30px_rgb(240_165_0/0.5)]",
+  ghost: "border-2 border-navy-100 bg-white text-navy-900 hover:border-sky hover:text-sky-ink",
+  "outline-light": "border-2 border-white/30 text-white hover:border-white hover:bg-white/10",
   link: "text-navy-900 underline-offset-8 hover:underline px-0! h-auto!",
 };
 
@@ -58,7 +62,7 @@ export function ButtonLink({
     <Link
       href={href}
       className={cn(
-        "group/btn inline-flex h-13 items-center justify-center gap-3 px-7 text-[0.95rem] font-semibold transition-colors duration-300",
+        "group/btn inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] px-7 text-[0.95rem] font-extrabold transition-all duration-300",
         btn[variant],
         className,
       )}
@@ -83,7 +87,7 @@ export function Media({
   reveal?: boolean; imgClassName?: string;
 }) {
   return (
-    <div className={cn("relative overflow-hidden bg-navy-900", className)} data-reveal={reveal ? "image" : undefined}>
+    <div className={cn(!/(^|\s)(absolute|fixed)(\s|$)/.test(className ?? "") && "relative", "overflow-hidden bg-navy-950", className)} data-reveal={reveal ? "image" : undefined}>
       {src ? (
         <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={cn("object-cover", imgClassName)} />
       ) : (
@@ -113,7 +117,7 @@ export function Prose({ text, className }: { text?: string | null; className?: s
 
 export function EmptyState({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-6 border border-dashed border-navy-200 bg-paper p-10 md:p-14">
+    <div className="flex flex-col items-start gap-6 rounded-[18px] border-2 border-dashed border-navy-100 bg-paper p-10 md:p-14">
       <Leaf className="h-6 w-6" />
       <p className="max-w-xl text-lg text-navy-800">{title}</p>
       {action}

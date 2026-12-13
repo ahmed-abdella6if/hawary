@@ -40,7 +40,7 @@ export default async function ProjectsPage({ params }: PageProps<"/[lang]/projec
             <>
               <ul className="flex flex-wrap gap-2">
                 {cats.map((x) => (
-                  <li key={x.id} className="flex items-center gap-2 border border-line bg-white px-4 py-2 text-sm text-navy-800">
+                  <li key={x.id} className="flex items-center gap-2 rounded-[18px] border border-line bg-white px-4 py-2 text-sm text-navy-800">
                     <Leaf className="h-3 w-2.5" /> {pick(x, "name", lang)}
                   </li>
                 ))}

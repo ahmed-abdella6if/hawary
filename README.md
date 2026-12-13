@@ -15,6 +15,7 @@ Authorized distributor of **VANSAN** and **CAPRARI**, with a dedicated maintenan
 supabase/
   schema.sql          tables, enums, triggers, RLS policies, storage buckets
   seed.sql            initial categories, brands, services, project categories
+  patches/            changes for databases created before an update (run in order)
 src/
   proxy.ts            locale redirect + /admin auth guard (Next 16 "proxy" = middleware)
   app/
@@ -39,6 +40,7 @@ Use a **new, dedicated** Supabase project. Do not reuse a project that belongs t
 
 1. Create the project at <https://supabase.com/dashboard>. The region **Frankfurt (eu-central-1)** is close to Egypt.
 2. **SQL Editor**: run the whole of `supabase/schema.sql`, then `supabase/seed.sql`. Both are idempotent, so they are safe to run again.
+   - A database created **before** an update also needs the files in `supabase/patches/`, run in number order (`001_…`, `002_…`). New installs don't need them.
    - The schema creates both storage buckets:
      - `media`: public, 10 MB limit, images only.
      - `lead-attachments`: private, 50 MB limit, images and videos.
@@ -119,12 +121,15 @@ What each area of the dashboard does:
   - Export to CSV (opens correctly in Excel with Arabic).
   - The bell icon checks for new leads every 30 seconds and can show browser notifications.
   - Duplicate submissions are blocked by a per-submission key, and repeat spam by a per-IP limit of 5 submissions per 10 minutes.
-- **Site pages**: edit every section of Home, About, Maintenance, Warranty, Services, Products, Projects and Contact in Arabic and English.
+- **Website content**: home page text and images, company information (About), maintenance information, warranty, contact details and the services list. Headers of the other pages are under «عناوين الصفحات الأخرى». English text is optional; the Arabic is used when it's empty.
   - Sections can be shown or hidden.
   - Home sections can be reordered.
   - "Reset" restores the default text.
-- **Catalog**: products (specs table, models, gallery, brand, category, featured flag), product categories, brands, services, projects and project categories. Each item has publish/hide, ordering and SEO fields.
-- **Media library**: upload, replace, rename, alt text, and usage check before delete. Images are converted to WebP in the browser, with a maximum edge of 2400 px.
+- **Products**: name, one image, short description, one of the five categories (motors & pumps, cables, solar energy, spare parts, agricultural machinery) and an optional brand. No prices: every product page has a «اطلب عرض سعر» button.
+- **Brands**: name, logo, short description, and an «authorized distributor» switch. Turn it on only where that is confirmed (VANSAN and CAPRARI); other brands show as «we supply spare parts».
+- **Projects**: name, main image, extra photos, description, type, location and year.
+- Web addresses (slugs) are created automatically.
+- Images are uploaded straight from each form and converted to WebP in the browser (maximum edge 2400 px). The full media library is still available at `/admin/media`, and the category and project-type lists at `/admin/product_categories` and `/admin/project_categories`, but they are not in the menu.
 - **Contact info**: phones, WhatsApp, email, both addresses, Google Maps link or embed, working hours, social links, and the notification email.
 
 Content changes appear on the public site immediately. Pages are revalidated on save, with a 5-minute ISR fallback.

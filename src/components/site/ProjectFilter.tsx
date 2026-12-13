@@ -20,8 +20,8 @@ export function ProjectFilter({
             onClick={() => setActive(c.id)}
             disabled={c.count === 0}
             className={cn(
-              "flex shrink-0 items-center gap-2 border px-5 py-2.5 font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-              active === c.id ? "border-navy-900 bg-navy-900 text-white" : "border-line bg-white text-navy-800 hover:border-navy-900",
+              "flex shrink-0 items-center gap-2 rounded-full border-2 px-5 py-2 text-[0.9rem] font-extrabold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+              active === c.id ? "border-navy-900 bg-navy-900 text-white" : "border-navy-100 bg-white text-muted hover:border-sky hover:text-sky-ink",
             )}
           >
             {c.label}

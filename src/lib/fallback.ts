@@ -7,12 +7,11 @@ import type { Brand, Category, ProjectCategory, Service } from "./types";
 const base = { sort_order: 0, is_published: true };
 
 export const FALLBACK_CATEGORIES: Category[] = [
-  ["submersible-motors", "مواتير غاطسة", "Submersible Motors", "مواتير غاطسة لتشغيل طلمبات الآبار بكفاءة واعتمادية عالية.", "Submersible motors that drive borehole pumps reliably and efficiently.", "motor"],
-  ["water-pumps", "طلمبات المياه", "Water Pumps", "طلمبات مياه سطحية وطاردة مركزية للاستخدامات الزراعية والصناعية والمدنية.", "Surface and centrifugal water pumps for agricultural, industrial and civil use.", "pump"],
-  ["deep-well-pumps", "طلمبات الآبار العميقة", "Deep Well Pumps", "طلمبات غاطسة للآبار العميقة بقدرات وأعماق مختلفة.", "Submersible deep-well pumps for a wide range of depths and flow rates.", "well"],
-  ["irrigation-equipment", "مستلزمات الري الحديث", "Irrigation Equipment", "توريدات أنظمة الري الحديث بالتنقيط والرش ومستلزماتها.", "Modern drip and sprinkler irrigation systems and supplies.", "irrigation"],
-  ["spare-parts", "قطع غيار أصلية", "Original Spare Parts", "قطع غيار أصلية للمواتير والطلمبات لضمان الأداء وطول العمر.", "Original spare parts for motors and pumps to protect performance and service life.", "parts"],
-  ["installation-accessories", "مستلزمات التركيب", "Installation Accessories", "كابلات ومواسير ولوحات تحكم وملحقات التركيب.", "Cables, pipes, control panels and installation accessories.", "accessories"],
+  ["motors-pumps", "مواتير وطلمبات", "Motors & Pumps", "مواتير غاطسة وسطحية وطلمبات مياه وطلمبات آبار.", "Submersible and surface motors, water pumps and borehole pumps.", "motor"],
+  ["cables", "كابلات", "Cables", "كابلات كهربائية لتشغيل وتوصيل المواتير والطلمبات.", "Electrical cables for powering and connecting motors and pumps.", "cables"],
+  ["solar-energy", "طاقة شمسية", "Solar Energy", "معدات الطاقة الشمسية لتشغيل الطلمبات والمواتير.", "Solar energy equipment for running pumps and motors.", "solar"],
+  ["spare-parts", "قطع غيار", "Spare Parts", "قطع غيار للمواتير والطلمبات للعلامات التي نتعامل معها.", "Spare parts for motors and pumps of the brands we work with.", "parts"],
+  ["agricultural-machinery", "آلات زراعية", "Agricultural Machinery", "آلات ومعدات زراعية.", "Agricultural machines and equipment.", "tractor"],
 ].map(([slug, name_ar, name_en, description_ar, description_en, icon], i) => ({
   ...base, id: `fallback-cat-${i}`, slug, name_ar, name_en, description_ar, description_en, icon, image_url: null, sort_order: i + 1,
 }));
@@ -24,7 +23,7 @@ export const FALLBACK_BRANDS: Brand[] = [
     description_en: "VANSAN is a manufacturer specialised in submersible motors and pumps for borehole and water applications.",
     distributor_info_ar: "الهواري موزع معتمد لمنتجات VANSAN، مع توفير قطع الغيار والدعم الفني وخدمات الصيانة.",
     distributor_info_en: "AL HAWARY is an authorized distributor of VANSAN products, backed by spare parts, technical support and maintenance services.",
-    country: "Türkiye", website_url: null, cover_image_url: null, images: [], sort_order: 1,
+    country: "Türkiye", website_url: null, cover_image_url: null, images: [], sort_order: 1, is_authorized: true,
   },
   {
     ...base, id: "fallback-brand-1", slug: "caprari", name: "CAPRARI", logo_url: null, tagline_ar: "موزع معتمد", tagline_en: "Authorized Distributor",
@@ -32,7 +31,7 @@ export const FALLBACK_BRANDS: Brand[] = [
     description_en: "CAPRARI is an Italian brand specialised in water pumping solutions for agricultural, industrial and civil sectors.",
     distributor_info_ar: "الهواري موزع معتمد لمنتجات CAPRARI، مع توفير قطع الغيار والدعم الفني وخدمات الصيانة.",
     distributor_info_en: "AL HAWARY is an authorized distributor of CAPRARI products, backed by spare parts, technical support and maintenance services.",
-    country: "Italy", website_url: null, cover_image_url: null, images: [], sort_order: 2,
+    country: "Italy", website_url: null, cover_image_url: null, images: [], sort_order: 2, is_authorized: true,
   },
 ];
 
@@ -45,6 +44,12 @@ const svc = (
 });
 
 export const FALLBACK_SERVICES: Service[] = [
+  svc(-1, "mobile-maintenance", "خدمة صيانة متكاملة لحد عندك", "Maintenance service that comes to you",
+    "سيارة صيانة مجهزة وفريق من المهندسين والفنيين الكهربائيين يستلم الموتور من موقعك وينقله لمركز الصيانة ثم يعيده بعد الإصلاح، مع متابعة بعد أسبوعين وضمان 4 أشهر.",
+    "An equipped service vehicle and a team of electrical engineers and technicians collect the motor from your site, take it to our maintenance center and return it after repair — with a follow-up visit after two weeks and a 4-month warranty.",
+    ["استلام الموتور من موقع العميل", "الفحص والإصلاح في مركز الصيانة", "إعادة الموتور بعد الانتهاء من الصيانة", "متابعة بعد أسبوعين من الصيانة", "ضمان 4 أشهر على أعمال الصيانة"].join("\n"),
+    ["Motor collected from your site", "Inspection and repair at our maintenance center", "Motor returned after maintenance", "Follow-up visit two weeks after maintenance", "4-month warranty on maintenance work"].join("\n"),
+    "field", "اطلب خدمة الصيانة", "Request maintenance", "/maintenance#request"),
   svc(0, "equipment-supply", "توريد المعدات", "Equipment Supply", "توريد طلمبات ومواتير المياه ومنتجات الري الحديث والمعدات المرتبطة بها.", "Supply of water pumps, motors, irrigation products and related equipment.",
     "اختيار الطلمبة والموتور المناسبين لطبيعة المشروع\nمنتجات أصلية من علامات معتمدة\nتوريد مستلزمات التركيب والتشغيل", "Selecting the right pump and motor for each project\nGenuine products from authorized brands\nSupply of installation and operation accessories",
     "supply", "اطلب عرض سعر", "Request a quotation", "/contact?form=quote"),

@@ -84,7 +84,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
                 </a>
               )}
               {socials.map((s) => (
-                <a key={s} href={c[`${s}_url`] as string} target="_blank" rel="noopener noreferrer" aria-label={s} className="flex h-12 w-12 items-center justify-center border border-line text-navy-900 hover:border-navy-900">
+                <a key={s} href={c[`${s}_url`] as string} target="_blank" rel="noopener noreferrer" aria-label={s} className="flex h-12 w-12 items-center justify-center rounded-[18px] border border-line text-navy-900 hover:border-navy-900">
                   <SocialIcon name={s} className="h-5 w-5" />
                 </a>
               ))}
@@ -92,7 +92,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
           </aside>
 
           <div className="lg:col-span-8">
-            <div className="border border-line bg-white p-6 shadow-[0_30px_60px_-40px_rgb(13_46_63/0.35)] sm:p-10" id="forms">
+            <div className="rounded-[18px] border border-line bg-white p-6 shadow-[0_30px_60px_-40px_rgb(7_30_52/0.35)] sm:p-10" id="forms">
               <FormTabs locale={lang} t={dict.forms} initial={initial} categories={categories.map((x) => ({ value: x.slug, label: pick(x, "name", lang) }))} />
             </div>
           </div>

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  LayoutDashboard, Inbox, FileText, Phone, Images, Package, Tags, BadgeCheck, Wrench, FolderKanban, Layers, Users, LogOut, Menu, X, Bell, ExternalLink, UserCog,
+  LayoutDashboard, Inbox, FileText, Phone, Package, BadgeCheck, FolderKanban, Users, LogOut, Menu, X, Bell, ExternalLink, UserCog, LayoutGrid,
 } from "lucide-react";
 import { cn } from "@/components/ui/primitives";
 import { ToastProvider } from "./ui";
@@ -60,27 +60,22 @@ export function AdminShell({ children, name, role, initialUnread }: { children: 
 
   const groups: { label: string; items: { href: string; label: string; Icon: typeof Inbox; badge?: number; min?: AdminRole }[] }[] = [
     { label: "عام", items: [
-      { href: "/admin", label: "لوحة المعلومات", Icon: LayoutDashboard },
-      { href: "/admin/leads", label: "الطلبات والعملاء", Icon: Inbox, badge: unread.count },
-    ] },
-    { label: "محتوى الموقع", items: [
-      { href: "/admin/content", label: "صفحات الموقع", Icon: FileText },
-      { href: "/admin/contact", label: "بيانات التواصل", Icon: Phone, min: "admin" },
-      { href: "/admin/media", label: "مكتبة الوسائط", Icon: Images },
+      { href: "/admin", label: "الرئيسية", Icon: LayoutDashboard },
+      { href: "/admin/leads", label: "الطلبات", Icon: Inbox, badge: unread.count },
     ] },
     { label: "الكتالوج", items: [
       { href: "/admin/products", label: "المنتجات", Icon: Package },
-      { href: "/admin/product_categories", label: "فئات المنتجات", Icon: Tags },
-      { href: "/admin/brands", label: "العلامات التجارية", Icon: BadgeCheck },
-      { href: "/admin/services", label: "الخدمات", Icon: Wrench },
-    ] },
-    { label: "المشروعات", items: [
+      { href: "/admin/product_categories", label: "الفئات", Icon: LayoutGrid },
+      { href: "/admin/brands", label: "البراندات", Icon: BadgeCheck },
       { href: "/admin/projects", label: "المشروعات", Icon: FolderKanban },
-      { href: "/admin/project_categories", label: "فئات المشروعات", Icon: Layers },
+    ] },
+    { label: "الموقع", items: [
+      { href: "/admin/content", label: "محتوى الموقع", Icon: FileText },
+      { href: "/admin/contact", label: "بيانات التواصل", Icon: Phone, min: "admin" },
     ] },
     { label: "الإعدادات", items: [
-      { href: "/admin/users", label: "المسؤولون", Icon: Users, min: "owner" },
       { href: "/admin/account", label: "حسابي", Icon: UserCog },
+      { href: "/admin/users", label: "المسؤولون", Icon: Users, min: "owner" },
     ] },
   ];
   const rank = { editor: 1, admin: 2, owner: 3 };

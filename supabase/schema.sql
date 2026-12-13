@@ -113,6 +113,7 @@ create table if not exists public.brands (
   website_url         text,
   cover_image_url     text,
   images              text[] not null default '{}',
+  is_authorized       boolean not null default false,  -- authorized distributor (else: spare parts only)
   sort_order          int not null default 0,
   is_published        boolean not null default true,
   created_at          timestamptz not null default now(),

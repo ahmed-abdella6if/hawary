@@ -76,12 +76,12 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         <section className="section-y bg-paper">
           <div className="container-x">
             <SectionHeading eyebrow={lang === "ar" ? "ما يميزنا" : "What drives us"} title={pick(values, "title", lang)} />
-            <ul className="mt-14 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {arr(values.items).map((v, i) => (
-                <li key={i} className="group bg-white p-9 transition-colors hover:bg-navy-900" data-reveal style={{ ["--reveal-delay" as string]: `${(i % 3) * 70}ms` }}>
-                  <span className="font-display-latin text-sm text-leaf-ink group-hover:text-leaf">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-6 text-xl font-bold text-navy-900 group-hover:text-white">{pick(v, "title", lang)}</h3>
-                  <p className="mt-3 text-muted group-hover:text-navy-200">{pick(v, "description", lang)}</p>
+                <li key={i} className="card card-hover p-8" data-reveal style={{ ["--reveal-delay" as string]: `${(i % 3) * 70}ms` }}>
+                  <span className="font-display-latin flex h-11 w-11 items-center justify-center rounded-xl bg-navy-50 text-sm font-black text-sky-ink">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-5 text-lg font-extrabold text-navy-900">{pick(v, "title", lang)}</h3>
+                  <p className="mt-2 text-[0.92rem] leading-[1.8] text-muted">{pick(v, "description", lang)}</p>
                 </li>
               ))}
             </ul>

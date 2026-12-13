@@ -37,7 +37,7 @@ export default async function LeadDetail({ params }: PageProps<"/admin/leads/[id
     ["المنتج", l.product_name],
     ["فئة المنتج", l.product_category],
     ["الموديل", l.product_model],
-    ["نوع الموتور / الطلمبة", l.equipment_type],
+    ["نوع الموتور", l.equipment_type],
     ["الكمية", l.quantity],
     ["الموقع", l.location],
     ["لغة النموذج", l.locale === "en" ? "English" : "العربية"],
