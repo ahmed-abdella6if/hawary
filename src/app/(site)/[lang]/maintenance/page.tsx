@@ -214,7 +214,7 @@ export default async function MaintenancePage({ params }: PageProps<"/[lang]/mai
             )}
           </div>
           <div className="bg-navy-900 p-6 sm:p-10 lg:col-span-7">
-            <LeadForm type="maintenance" locale={lang} t={dict.forms} tone="dark" />
+            <LeadForm type="maintenance" locale={lang} t={dict.forms} whatsapp={contact.whatsapp} tone="dark" />
           </div>
         </div>
       </section>

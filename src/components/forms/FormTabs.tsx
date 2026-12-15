@@ -9,7 +9,7 @@ import { cn } from "@/components/ui/primitives";
 
 type Tab = "quote" | "maintenance" | "general";
 
-export function FormTabs({ locale, t, initial = "quote", categories }: { locale: Locale; t: Dictionary["forms"]; initial?: Tab; categories: { value: string; label: string }[] }) {
+export function FormTabs({ locale, t, initial = "quote", categories, whatsapp }: { locale: Locale; t: Dictionary["forms"]; initial?: Tab; categories: { value: string; label: string }[]; whatsapp?: string | null }) {
   const [tab, setTab] = useState<Tab>(initial);
   const tabs: { key: Tab; label: string; Icon: typeof FileText }[] = [
     { key: "quote", label: t.tabs.quote, Icon: FileText },
@@ -41,7 +41,7 @@ export function FormTabs({ locale, t, initial = "quote", categories }: { locale:
       </div>
       {tabs.map(({ key }) => (
         <div key={key} role="tabpanel" id={`panel-${key}`} aria-labelledby={`tab-${key}`} hidden={tab !== key} className="pt-10">
-          <LeadForm type={key} locale={locale} t={t} categories={categories} />
+          <LeadForm type={key} locale={locale} t={t} categories={categories} whatsapp={whatsapp} />
         </div>
       ))}
     </div>

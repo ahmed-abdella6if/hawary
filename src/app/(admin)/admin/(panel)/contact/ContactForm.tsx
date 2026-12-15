@@ -12,7 +12,7 @@ const GROUPS: { title: string; fields: Field[] }[] = [
     title: "الهاتف والبريد",
     fields: [
       { name: "phones", type: "text-list", label: "أرقام الهاتف", placeholder: "+20 100 000 0000", help: "الرقم الأول يظهر في رأس الموقع." },
-      { name: "whatsapp", type: "tel", label: "رقم واتساب", help: "بصيغة دولية، مثال: +201000000000 — يفعّل زر واتساب العائم." },
+      { name: "whatsapp", type: "tel", label: "رقم واتساب", help: "بصيغة دولية، مثال: +201000000000 — يفعّل زر واتساب العائم، وتُفتح محادثته للعميل بعد إرسال أي نموذج." },
       { name: "email", type: "email", label: "البريد الرسمي" },
       { name: "notify_email", type: "text", label: "بريد استلام إشعارات الطلبات", help: "لا يظهر للزوار. يمكن إضافة أكثر من بريد مفصولة بفاصلة. يتطلب إعداد RESEND_API_KEY." },
     ],

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, pick } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getProduct, getProducts } from "@/lib/data";
+import { getContactInfo, getProduct, getProducts } from "@/lib/data";
 import { ProductCard } from "@/components/site/cards";
 import { LeadForm } from "@/components/forms/LeadForm";
 import { ButtonLink, Leaf, Media, Prose } from "@/components/ui/primitives";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/products/[
 export default async function ProductPage({ params }: PageProps<"/[lang]/products/[slug]">) {
   const { lang, slug } = await params;
   if (!isLocale(lang)) notFound();
-  const p = await getProduct(slug);
+  const [p, contact] = await Promise.all([getProduct(slug), getContactInfo()]);
   if (!p) notFound();
   const dict = getDictionary(lang);
   const name = pick(p, "name", lang);
@@ -101,7 +101,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/product
           <div className="mx-auto max-w-3xl rounded-[18px] border border-line bg-white p-7 sm:p-10">
             <h2 className="text-2xl font-bold text-navy-900">{dict.common.requestQuote}</h2>
             <p className="mt-2 mb-7 text-sm text-muted">{dict.common.noPrices}</p>
-            <LeadForm type="product" locale={lang} t={dict.forms} product={{ id: p.id, name }} />
+            <LeadForm type="product" locale={lang} t={dict.forms} product={{ id: p.id, name }} whatsapp={contact.whatsapp} />
           </div>
         </div>
       </section>

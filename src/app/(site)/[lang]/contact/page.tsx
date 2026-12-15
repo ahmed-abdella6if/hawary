@@ -93,7 +93,7 @@ export default async function ContactPage({ params, searchParams }: PageProps<"/
 
           <div className="lg:col-span-8">
             <div className="rounded-[18px] border border-line bg-white p-6 shadow-[0_30px_60px_-40px_rgb(7_30_52/0.35)] sm:p-10" id="forms">
-              <FormTabs locale={lang} t={dict.forms} initial={initial} categories={categories.map((x) => ({ value: x.slug, label: pick(x, "name", lang) }))} />
+              <FormTabs locale={lang} t={dict.forms} initial={initial} whatsapp={contact.whatsapp} categories={categories.map((x) => ({ value: x.slug, label: pick(x, "name", lang) }))} />
             </div>
           </div>
         </div>

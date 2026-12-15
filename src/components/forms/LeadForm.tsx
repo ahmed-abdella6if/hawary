@@ -5,8 +5,11 @@ import { CheckCircle2, Loader2, Paperclip, X, AlertCircle } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { ATTACHMENT_RULES, PHONE_RE, attachmentAllowed } from "@/lib/leads";
+import { leadWhatsAppText } from "@/lib/lead-message";
+import { waLink } from "@/lib/phone";
 import { getBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/components/ui/primitives";
+import { SocialIcon } from "@/components/site/SocialIcons";
 
 export type LeadFormType = "general" | "quote" | "maintenance" | "product";
 type F = Dictionary["forms"];
@@ -14,10 +17,12 @@ type F = Dictionary["forms"];
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export function LeadForm({
-  type, locale, t, categories = [], product, tone = "light",
+  type, locale, t, categories = [], product, whatsapp, tone = "light",
 }: {
   type: LeadFormType; locale: Locale; t: F; categories?: { value: string; label: string }[];
-  product?: { id: string; name: string }; tone?: "light" | "dark";
+  product?: { id: string; name: string };
+  /** Company number from the dashboard. When set, the chat opens with the request pre-written after it is saved. */
+  whatsapp?: string | null; tone?: "light" | "dark";
 }) {
   const [clientKey, setClientKey] = useState(() => crypto.randomUUID());
   const [state, setState] = useState<"idle" | "uploading" | "sending" | "done" | "error">("idle");
@@ -25,6 +30,7 @@ export function LeadForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<File[]>([]);
   const [ref, setRef] = useState<number | null>(null);
+  const [chatUrl, setChatUrl] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const busy = state === "uploading" || state === "sending";
 
@@ -117,10 +123,14 @@ export function LeadForm({
         setState("error");
         return;
       }
+      const chat = waLink(whatsapp, leadWhatsAppText({ type, t, values: payload, ref: json.ref ?? null, photos: attachments.length }));
       setRef(json.ref ?? null);
+      setChatUrl(chat);
       setState("done");
       formRef.current?.reset();
       setFiles([]);
+      // Same tab on purpose: popup blockers stop window.open() after an await.
+      if (chat) window.location.assign(chat);
     } catch {
       setErrorMsg(t.errorGeneric);
       setState("error");
@@ -131,6 +141,7 @@ export function LeadForm({
     setClientKey(crypto.randomUUID()); // a fresh idempotency key for the next request
     setState("idle");
     setRef(null);
+    setChatUrl(null);
     setErrors({});
   }
 
@@ -141,11 +152,16 @@ export function LeadForm({
       <div role="status" aria-live="polite" className={cn("flex flex-col items-start gap-5 rounded-[18px] p-10", dark ? "bg-navy-800 text-white" : "border border-navy-100 bg-navy-50")}>
         <CheckCircle2 className="h-12 w-12 text-leaf-600" aria-hidden="true" />
         <h3 className="text-2xl font-bold">{t.successTitle}</h3>
-        <p className={dark ? "text-navy-200" : "text-navy-800"}>{t.successBody}</p>
+        <p className={dark ? "text-navy-200" : "text-navy-800"}>{chatUrl ? t.whatsappNext : t.successBody}</p>
         {ref && (
           <p className="font-semibold">
             {t.reference}: <span className="font-display-latin" dir="ltr">#{ref}</span>
           </p>
+        )}
+        {chatUrl && (
+          <a href={chatUrl} className="btn-wa inline-flex h-12 items-center justify-center gap-2 rounded-[10px] px-6 font-extrabold text-white">
+            <SocialIcon name="whatsapp" className="h-5 w-5" /> {t.openWhatsapp}
+          </a>
         )}
         <button type="button" onClick={reset} className={cn("mt-2 h-12 rounded-[10px] px-6 text-sm font-extrabold", dark ? "bg-leaf text-navy-950" : "bg-navy-900 text-white")}>
           {t.newRequest}
