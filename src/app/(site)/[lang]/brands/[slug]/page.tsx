@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/brands/[sl
   if (!b) return {};
   const dict = getDictionary(lang);
   const label = b.is_authorized ? dict.common.authorizedDistributor : dict.common.sparePartsAvailable;
-  return pageMetadata({ locale: lang, path: `/brands/${b.slug}`, title: `${b.name} — ${label}`, description: pick(b, "description", lang) || `${b.name} — ${label}`, image: b.cover_image_url || b.logo_url });
+  return pageMetadata({ locale: lang, path: `/brands/${b.slug}`, title: `${b.name} — ${label}`, description: pick(b, "description", lang) || `${b.name} — ${label}`, image: b.cover_image_url });
 }
 
 export default async function BrandPage({ params }: PageProps<"/[lang]/brands/[slug]">) {

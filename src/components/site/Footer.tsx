@@ -36,9 +36,7 @@ export function Footer({ locale, dict, contact, categories = [] }: { locale: Loc
 
       <div className="container-x relative grid gap-14 py-20 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <div className="inline-flex rounded-[14px] bg-white p-4">
-            <Image src="/brand/logo-full.png" alt={dict.brand.full} width={1060} height={730} className="h-20 w-auto" />
-          </div>
+          <Image src="/brand/logo-full-light.png" alt={dict.brand.full} width={1060} height={730} className="h-28 w-auto" />
           <p className="mt-7 max-w-sm text-[0.9rem] leading-[1.9]">{dict.footer.about}</p>
           <p className="mt-5 text-lg font-black text-white">
             {dict.brand.name} <span className="text-gold">| {dict.brand.tagline}</span>

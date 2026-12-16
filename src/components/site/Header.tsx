@@ -68,9 +68,7 @@ export function Header({ locale, dict, phone, whatsapp }: Props) {
       >
         <div className="container-x flex h-[var(--header-h)] items-center justify-between gap-6">
           <Link href={base} className="flex items-center gap-3" aria-label={dict.brand.full}>
-            <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-white p-1.5 shadow-[0_4px_14px_rgb(0_0_0/0.25)]">
-              <Image src="/brand/logo-mark.png" alt="" width={370} height={470} priority className="h-full w-auto" />
-            </span>
+            <Image src="/brand/logo-mark-light.png" alt="" width={370} height={470} priority className="h-12 w-auto" />
             <span className="flex flex-col leading-tight">
               <span className="text-[1.05rem] font-black text-white">{dict.brand.name}</span>
               <span className="text-[0.68rem] font-semibold text-navy-300">{dict.brand.tagline}</span>

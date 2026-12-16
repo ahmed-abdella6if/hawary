@@ -149,13 +149,13 @@ function Hero({ d, trust, brands, locale }: { d: SectionData; trust?: SectionDat
               <li key={b.id}>
                 <Link
                   href={`/${locale}/brands/${b.slug}`}
-                  className="glass-strong flex h-12 items-center px-5 transition-all duration-300 hover:-translate-y-[3px] hover:bg-white/20"
+                  className="flex h-14 min-w-28 items-center justify-center rounded-[12px] bg-white px-5 shadow-[0_8px_24px_-10px_rgb(0_0_0/0.5)] transition-transform duration-300 hover:-translate-y-[3px]"
                 >
                   {b.logo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={b.logo_url} alt={b.name} className="h-7 max-w-[130px] object-contain" />
+                    <img src={b.logo_url} alt={b.name} className="h-8 w-auto max-w-[130px] object-contain" />
                   ) : (
-                    <span className="font-display-latin text-[0.95rem] font-black tracking-[0.08em] text-white">{b.name}</span>
+                    <span className="font-display-latin text-[0.95rem] font-black tracking-[0.08em] text-navy-900">{b.name}</span>
                   )}
                 </Link>
               </li>

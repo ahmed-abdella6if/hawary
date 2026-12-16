@@ -113,9 +113,7 @@ export function AdminShell({ children, name, role, initialUnread }: { children: 
         <aside className={cn("fixed inset-y-0 start-0 z-50 flex w-72 flex-col bg-navy-950 text-white transition-transform lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0", open ? "translate-x-0" : "translate-x-full")}>
           <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
             <Link href="/admin" className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center bg-white p-1">
-                <Image src="/brand/logo-mark.png" alt="" width={370} height={470} className="h-full w-auto" />
-              </span>
+              <Image src="/brand/logo-mark-light.png" alt="" width={370} height={470} className="h-10 w-auto" />
               <span className="leading-tight">
                 <span className="block font-bold">الهواري</span>
                 <span className="font-display-latin block text-[0.6rem] tracking-[0.25em] text-navy-300">ADMIN · EST. 1989</span>
