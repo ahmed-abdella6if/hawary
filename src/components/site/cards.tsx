@@ -12,7 +12,8 @@ export function CategoryCard({ c, locale, index, large, placeholder }: { c: Cate
   return (
     <Link
       href={`/${locale}/products?category=${c.slug}`}
-      className={cn("group relative flex flex-col overflow-hidden rounded-[18px] bg-navy-950 text-white shadow-[0_4px_20px_rgb(7_30_52/0.1)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_45px_rgb(11_61_107/0.25)]", large ? "min-h-[440px] lg:row-span-2 lg:min-h-0" : "min-h-[250px]")}
+      className={cn("group relative flex flex-col overflow-hidden rounded-[18px] bg-navy-950 text-white shadow-[0_4px_20px_rgb(7_30_52/0.1)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_45px_rgb(11_61_107/0.25)]", // the parent grid sets the row height; a fixed height here would spill over the next card
+        large && "sm:row-span-2")}
       data-reveal
       style={{ ["--reveal-delay" as string]: `${index * 70}ms` }}
     >
@@ -28,8 +29,8 @@ export function CategoryCard({ c, locale, index, large, placeholder }: { c: Cate
       <div className="relative mt-auto flex items-end justify-between gap-4 p-7">
         <div>
           <span className="font-display-latin text-sm font-bold text-gold">{String(index + 1).padStart(2, "0")}</span>
-          <h3 className={cn("mt-1.5 font-extrabold", large ? "text-3xl" : "text-xl")}>{pick(r(c), "name", locale)}</h3>
-          {large && <p className="mt-3 max-w-md text-navy-200">{pick(r(c), "description", locale)}</p>}
+          <h3 className={cn("mt-1.5 font-extrabold", large ? "text-2xl sm:text-3xl" : "text-xl")}>{pick(r(c), "name", locale)}</h3>
+          {large && <p className="mt-3 line-clamp-3 max-w-md text-sm leading-relaxed text-navy-200 sm:text-base">{pick(r(c), "description", locale)}</p>}
         </div>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/10 backdrop-blur transition-colors group-hover:border-gold group-hover:bg-gold group-hover:text-white">
           <ArrowUpRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
