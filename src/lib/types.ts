@@ -11,7 +11,7 @@ export type Brand = Row & {
   slug: string; name: string; logo_url: string | null; tagline_ar: string | null; tagline_en: string | null;
   description_ar: string | null; description_en: string | null; distributor_info_ar: string | null; distributor_info_en: string | null;
   country: string | null; website_url: string | null; cover_image_url: string | null; images: string[]; sort_order: number;
-  is_authorized?: boolean;
+  is_authorized?: boolean; category_ids?: string[];
 };
 
 export type Product = Row & {

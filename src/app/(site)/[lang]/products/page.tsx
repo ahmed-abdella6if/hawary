@@ -32,6 +32,8 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
   const [content, categories, brands] = await Promise.all([getPageContent("products"), getCategories(), getBrands()]);
   const activeCat = categories.find((c) => c.slug === sp.category);
   const activeBrand = brands.find((b) => b.slug === sp.brand);
+  // inside a category, show only the brands the dashboard assigned to it
+  const stripBrands = activeCat ? brands.filter((b) => b.category_ids?.includes(activeCat.id)) : brands;
   const products = await getProducts({ categoryId: activeCat?.id, brandId: activeBrand?.id });
   const d = content["products.hero"];
   const base = `/${lang}/products`;
@@ -46,14 +48,14 @@ export default async function ProductsPage({ params, searchParams }: PageProps<"
       <PageHero locale={lang} eyebrow={pick(d, "eyebrow", lang)} title={activeCat ? pick(activeCat, "name", lang) : pick(d, "title", lang)} description={activeCat ? pick(activeCat, "description", lang) : pick(d, "description", lang)} image={(activeCat?.image_url as string) || (d.image as string)} art="motor" crumbs={[{ label: dict.nav.products, href: base }, ...(activeCat ? [{ label: pick(activeCat, "name", lang) }] : [])]} />
 
       {/* brands strip */}
-      {brands.length > 0 && (
+      {stripBrands.length > 0 && (
         <section className="border-b border-line bg-white">
           <div className="container-x flex flex-col gap-6 py-8 md:flex-row md:items-center md:justify-between">
             <p className="flex items-center gap-3 font-semibold text-navy-900">
               <Leaf className="h-3.5 w-3" /> {dict.common.brandsTitle}
             </p>
             <ul className="flex flex-wrap gap-3">
-              {brands.map((b) => (
+              {stripBrands.map((b) => (
                 <li key={b.id}>
                   <Link href={`/${lang}/brands/${b.slug}`} className="group flex h-14 items-center gap-3 rounded-[18px] border border-line px-6 transition-colors hover:border-navy-900">
                     <span className="font-display-latin text-xl font-black tracking-tight text-navy-900">{b.name}</span>

@@ -135,6 +135,35 @@ export function FieldInput({ f, values, set, relations, idPrefix = "" }: { f: Fi
       );
     }
 
+    case "multi-select": {
+      const opts = relations?.[f.source] ?? [];
+      const picked = (values[f.name] as string[] | undefined) ?? [];
+      return (
+        <fieldset className="grid gap-2">
+          <legend className="mb-2 text-sm font-semibold">{f.label}</legend>
+          <div className="flex flex-wrap gap-2">
+            {opts.map((o) => {
+              const on = picked.includes(o.id);
+              return (
+                <label key={o.id} className={cn("flex cursor-pointer items-center gap-2 border px-4 py-2.5 text-sm font-semibold transition-colors", on ? "border-navy-900 bg-navy-50 text-navy-900" : "border-line bg-white text-muted hover:border-navy-900")}>
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    // ids of deleted categories are dropped on the next change
+                    onChange={() => set(f.name, opts.filter((x) => (x.id === o.id ? !on : picked.includes(x.id))).map((x) => x.id))}
+                    className="h-4 w-4 accent-navy-900"
+                  />
+                  {o.label}
+                </label>
+              );
+            })}
+            {opts.length === 0 && <p className="text-sm text-muted">لا توجد فئات بعد. أضفها من صفحة «الفئات».</p>}
+          </div>
+          <Help text={f.help} />
+        </fieldset>
+      );
+    }
+
     case "image": {
       const url = (values[f.name] as string) || "";
       return (

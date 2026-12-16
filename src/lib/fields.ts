@@ -13,6 +13,7 @@ export type Field =
   | (Base & { type: "image"; folder?: string })
   | (Base & { type: "images"; folder?: string; max?: number })
   | (Base & { type: "select"; source: RelationSource })
+  | (Base & { type: "multi-select"; source: RelationSource })
   | (Base & { type: "specs" })
   | (Base & { type: "models" })
   | (Base & { type: "text-list"; placeholder?: string })
@@ -74,6 +75,11 @@ export function sanitize(fields: Field[], input: Record<string, unknown>): Recor
         break;
       case "select":
         out[f.name] = /^[0-9a-f-]{36}$/i.test(str(input[f.name])) ? str(input[f.name]) : null;
+        break;
+      case "multi-select":
+        out[f.name] = [...new Set((Array.isArray(input[f.name]) ? (input[f.name] as unknown[]) : []).map((v) => str(v)))]
+          .filter((v) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v))
+          .slice(0, 50);
         break;
       case "images":
         out[f.name] = (Array.isArray(input[f.name]) ? (input[f.name] as unknown[]) : [])

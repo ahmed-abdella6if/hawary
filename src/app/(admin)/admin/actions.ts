@@ -23,6 +23,7 @@ const fail = (e: unknown): ActionResult => {
 function dbError(error: { code?: string; message: string }): ActionResult {
   if (error.code === "23505") return { ok: false, error: "القيمة مستخدمة بالفعل (غالبًا الرابط Slug). اختر قيمة أخرى." };
   if (error.code === "23514") return { ok: false, error: "إحدى القيم غير صالحة. راجع الحقول وحاول مرة أخرى." };
+  if (error.code === "PGRST204") return { ok: false, error: "قاعدة البيانات تحتاج تحديثًا: شغّل آخر ملف من مجلد supabase/patches في Supabase ثم حاول مرة أخرى." };
   if (error.code === "42501") return { ok: false, error: "ليست لديك صلاحية لتنفيذ هذا الإجراء." };
   console.error("[admin db]", error);
   return { ok: false, error: error.message };

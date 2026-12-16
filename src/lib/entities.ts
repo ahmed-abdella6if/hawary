@@ -69,6 +69,7 @@ export const ENTITIES: Record<EntityKey, EntityDef> = {
       { name: "name", type: "text", label: "اسم البراند", required: true },
       { name: "logo_url", type: "image", label: "شعار البراند", folder: "brands", help: "استخدم الشعار الرسمي للبراند (يفضل PNG بخلفية شفافة)" },
       { name: "description", type: "i18n-textarea", label: "وصف مختصر", rows: 3 },
+      { name: "category_ids", type: "multi-select", source: "product_categories", label: "فئات البراند", help: "اختر فئة أو أكثر. يظهر البراند عند فتح هذه الفئات في صفحة المنتجات، وتظهر أسماؤها على بطاقة البراند وصفحته." },
       { name: "is_authorized", type: "boolean", label: "موزع معتمد لهذا البراند", help: "فعّله فقط إذا كان التوزيع المعتمد مؤكدًا. غير ذلك يظهر البراند كـ«نوفر قطع غياره»." },
       published,
     ],

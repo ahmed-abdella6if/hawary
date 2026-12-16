@@ -33,7 +33,7 @@ export default async function BrandPage({ params }: PageProps<"/[lang]/brands/[s
   if (!b) notFound();
   const dict = getDictionary(lang);
   const [products, categories, contact] = await Promise.all([getProducts({ brandId: b.id.startsWith("fallback") ? "00000000-0000-0000-0000-000000000000" : b.id }), getCategories(), getContactInfo()]);
-  const usedCats = categories.filter((c) => products.some((p) => p.category_id === c.id));
+  const usedCats = categories.filter((c) => b.category_ids?.includes(c.id) || products.some((p) => p.category_id === c.id));
   const tagline = b.is_authorized ? dict.common.authorizedDistributor : dict.common.sparePartsAvailable;
   const sparePartsText =
     pick(b, "distributor_info", lang) ||

@@ -61,7 +61,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       case "home.intro":
         return <Intro key={key} d={d} locale={locale} index={idx()} />;
       case "home.brands":
-        return brands.length ? <Brands key={key} d={d} locale={locale} brands={brands} index={idx()} /> : null;
+        return brands.length ? <Brands key={key} d={d} locale={locale} brands={brands} categories={categories} index={idx()} /> : null;
       case "home.products":
         return <Products key={key} d={d} locale={locale} categories={categories} featured={featuredProducts} index={idx()} placeholder={dict.common.placeholderNote} />;
       case "home.services":
@@ -143,19 +143,25 @@ function Hero({ d, trust, brands, locale }: { d: SectionData; trust?: SectionDat
         </h1>
         <p className="mt-5 max-w-[620px] animate-rise text-[clamp(0.95rem,1.6vw,1.1rem)] leading-[1.9] text-navy-300 [animation-delay:200ms]">{t(d, "description", locale)}</p>
 
+        {/* Turns any logo white and its light areas transparent, so it reads on navy without a box. */}
+        <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+          <filter id="logo-on-dark" colorInterpolationFilters="sRGB">
+            <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.32 -1.07 -0.11 1.5 0" />
+          </filter>
+        </svg>
         {brands.length > 0 && (
-          <ul className="mt-8 flex animate-rise flex-wrap justify-center gap-3.5 [animation-delay:250ms]" aria-label={getDictionary(locale).common.brandsTitle}>
+          <ul className="mt-8 flex animate-rise flex-wrap items-center justify-center gap-x-6 gap-y-2 [animation-delay:250ms]" aria-label={getDictionary(locale).common.brandsTitle}>
             {brands.slice(0, 6).map((b) => (
               <li key={b.id}>
                 <Link
                   href={`/${locale}/brands/${b.slug}`}
-                  className="flex h-14 min-w-28 items-center justify-center rounded-[12px] bg-white px-5 shadow-[0_8px_24px_-10px_rgb(0_0_0/0.5)] transition-transform duration-300 hover:-translate-y-[3px]"
+                  className="flex h-14 items-center justify-center px-3 opacity-90 transition-[transform,opacity] duration-300 hover:-translate-y-[3px] hover:opacity-100"
                 >
                   {b.logo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={b.logo_url} alt={b.name} className="h-8 w-auto max-w-[130px] object-contain" />
+                    <img src={b.logo_url} alt={b.name} className="h-9 w-auto max-w-[140px] object-contain" style={{ filter: "url(#logo-on-dark)" }} />
                   ) : (
-                    <span className="font-display-latin text-[0.95rem] font-black tracking-[0.08em] text-navy-900">{b.name}</span>
+                    <span className="font-display-latin text-[1.35rem] font-black tracking-[0.04em] text-white">{b.name}</span>
                   )}
                 </Link>
               </li>
@@ -240,7 +246,7 @@ function Intro({ d, locale, index }: { d: SectionData; locale: Locale; index: st
 }
 
 /* ---------------------------------------------------------------- BRANDS */
-function Brands({ d, locale, brands }: { d: SectionData; locale: Locale; brands: Brand[]; index: string }) {
+function Brands({ d, locale, brands, categories }: { d: SectionData; locale: Locale; brands: Brand[]; categories: Category[]; index: string }) {
   const dict = getDictionary(locale);
   return (
     <section className="section-y bg-paper" id="brands">
@@ -275,6 +281,9 @@ function Brands({ d, locale, brands }: { d: SectionData; locale: Locale; brands:
                 {pick(b, "description", locale) && <p className="line-clamp-3 text-[0.85rem] leading-[1.75] text-muted">{pick(b, "description", locale)}</p>}
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   <span className="rounded-full bg-navy-50 px-2.5 py-0.5 text-[0.72rem] font-bold text-sky-ink">{dict.common.sparePartsAvailable}</span>
+                  {categories.filter((c) => b.category_ids?.includes(c.id)).map((c) => (
+                    <span key={c.id} className="rounded-full border border-navy-100 px-2.5 py-0.5 text-[0.72rem] font-bold text-navy-700">{pick(c, "name", locale)}</span>
+                  ))}
                 </div>
                 <span className="mt-auto flex items-center justify-between pt-4 text-[0.85rem] font-extrabold text-sky-ink">
                   {locale === "ar" ? "عرض التفاصيل" : "View details"}
